@@ -34,7 +34,10 @@ export function initVault() {
             formData.append('password', lockPassword.value);
 
             const response = await fetch('/api/encrypt', { method: 'POST', body: formData });
-            if (!response.ok) throw new Error('Server error.');
+            if (!response.ok) {
+                const errorText = (await response.text()).trim();
+                throw new Error(errorText || 'Server error.');
+            }
 
             const lockedBlob = await response.blob();
             downloadBlob(lockedBlob, `Locked_${file.name}`);
@@ -43,7 +46,7 @@ export function initVault() {
             lockInput.value = '';
             updateLabel(lockInput, lockInputLabel);
         } catch (err) {
-            alert('Error while locking the file.');
+            alert(err.message || 'Error while locking the file.');
         } finally {
             btnLockAction.innerHTML = '<i data-lucide="shield"></i> Lock and Download';
             btnLockAction.disabled = false;
@@ -67,10 +70,12 @@ export function initVault() {
             formData.append('password', unlockPassword.value);
 
             const response = await fetch('/api/decrypt', { method: 'POST', body: formData });
-            if (response.status === 401) {
-                throw new Error('The entered password is incorrect.');
-            } else if (!response.ok) {
-                throw new Error('Error while unlocking on the server.');
+            if (!response.ok) {
+                const errorText = (await response.text()).trim();
+                const fallback = response.status === 401
+                    ? 'The entered password is incorrect.'
+                    : 'Error while unlocking on the server.';
+                throw new Error(errorText || fallback);
             }
 
             const unlockedBlob = await response.blob();

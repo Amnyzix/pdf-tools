@@ -8,6 +8,9 @@ import { initOrganize } from './features/organize.js';
 import { initVault } from './features/vault.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js';
+    }
     initNavigation();
     initDragAndDrop();
     initMerge();

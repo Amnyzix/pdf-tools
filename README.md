@@ -19,7 +19,8 @@ The application combines client-side browser manipulation (for speed and zero se
 
 ### Privacy and Security
 * **Local Execution:** Client-side tools process files entirely in your browser memory. Server-side tools process files inside your local container or host machine.
-* **Zero Data Retention:** Files sent to the local backend for compression or encryption are stored in the system temporary directory (`os.tmpdir()`) and are immediately deleted (`fs.unlink`) once the download completes or fails.
+* **Zero Data Retention:** Files sent to the local backend for compression or encryption are stored in a dedicated temporary subdirectory (`$TMP_DIR`, defaulting to `os.tmpdir()/pdf-local-suite`) and deleted once the download completes, fails, or times out. A periodic sweep also cleans up any orphaned files, and Docker Compose mounts `/tmp` on `tmpfs` (RAM).
+* **Offline-First Assets:** Tailwind CSS and all frontend libraries (`pdf-lib`, `PDF.js`, `SortableJS`, `Lucide`) are bundled locally at build time with zero external CDN requests.
 
 ---
 
@@ -98,11 +99,19 @@ sudo apt update && sudo apt install ghostscript qpdf -y
 git clone https://github.com/amnyzix/pdf-tools.git
 cd pdf-tools
 npm install
-node server.js
-
+npm run build
+npm start
 ```
 
 Open `http://localhost:3000` in your browser.
+
+### Environment Variables
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PORT` | `3000` | HTTP port exposed by Express. |
+| `MAX_FILE_SIZE_MB` | `100` | Maximum allowed PDF upload size (in MB) for server-side endpoints. |
+| `CLI_TIMEOUT_MS` | `120000` | Timeout (in ms) for `gs` and `qpdf` subprocesses. |
 
 ---
 

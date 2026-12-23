@@ -7,3 +7,6 @@ doc/
 DS_Store\
 
 .log
+
+public/vendor/
+public/css/tailwind.css

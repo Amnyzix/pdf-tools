@@ -1,9 +1,10 @@
-const { execFile } = require('child_process');
+const { CLI_TIMEOUT_MS } = require('../config');
+const { runCli } = require('../utils/cliRunner');
 const { cleanupFiles } = require('../utils/fileCleanup');
 
 const ALLOWED_QUALITIES = ['screen', 'ebook', 'printer'];
 
-exports.compressPdf = (req, res) => {
+exports.compressPdf = async (req, res) => {
     if (!req.file) {
         return res.status(400).send('No file received.');
     }
@@ -14,6 +15,7 @@ exports.compressPdf = (req, res) => {
 
     const gsArgs = [
         '-sDEVICE=pdfwrite',
+        '-dSAFER',
         '-dCompatibilityLevel=1.4',
         `-dPDFSETTINGS=/${gsQuality}`,
         '-dNOPAUSE',
@@ -23,15 +25,43 @@ exports.compressPdf = (req, res) => {
         inputPath
     ];
 
-    execFile('gs', gsArgs, (error, stdout, stderr) => {
-        if (error) {
-            console.error('Ghostscript error:', stderr || error.message);
-            cleanupFiles([inputPath]);
-            return res.status(500).send('Error during compression.');
+    const abortController = new AbortController();
+    const onClose = () => {
+        if (!res.writableEnded) {
+            abortController.abort();
+        }
+    };
+    res.on('close', onClose);
+
+    try {
+        await runCli('gs', gsArgs, {
+            timeoutMs: CLI_TIMEOUT_MS,
+            signal: abortController.signal
+        });
+
+        res.off('close', onClose);
+
+        if (res.headersSent || res.writableEnded) {
+            await cleanupFiles([inputPath, outputPath]);
+            return;
         }
 
         res.download(outputPath, 'Compressed_File.pdf', () => {
             cleanupFiles([inputPath, outputPath]);
         });
-    });
+    } catch (error) {
+        res.off('close', onClose);
+        await cleanupFiles([inputPath, outputPath]);
+
+        if (res.headersSent || res.writableEnded || error.aborted) {
+            return;
+        }
+
+        if (error.timedOut) {
+            return res.status(504).send('Compression timed out.');
+        }
+
+        console.error('Ghostscript error:', error.stderr || error.message);
+        return res.status(500).send('Error during compression.');
+    }
 };

@@ -48,7 +48,10 @@ export function initCompress() {
             formData.append('quality', gsQuality);
 
             const response = await fetch('/api/compress', { method: 'POST', body: formData });
-            if (!response.ok) throw new Error('Server compression failed.');
+            if (!response.ok) {
+                const errorText = (await response.text()).trim();
+                throw new Error(errorText || 'Server compression failed.');
+            }
 
             const compressedBlob = await response.blob();
             downloadBlob(compressedBlob, `Compressed_${compressFile.name}`);
@@ -56,7 +59,7 @@ export function initCompress() {
             setTimeout(() => location.reload(), 1500);
         } catch (err) {
             console.error(err);
-            alert('An error occurred during compression.');
+            alert(err.message || 'An error occurred during compression.');
         } finally {
             btnCompressAction.innerHTML = '<i data-lucide="minimize"></i> Start compression';
             btnCompressAction.disabled = false;

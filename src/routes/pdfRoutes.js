@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const upload = require('../middleware/upload');
+const { upload, validatePdfFile } = require('../middleware/upload');
 const { compressPdf } = require('../controllers/compressController');
 const { encryptPdf, decryptPdf } = require('../controllers/vaultController');
 
-router.post('/compress', upload.single('pdf'), compressPdf);
-router.post('/encrypt', upload.single('pdf'), encryptPdf);
-router.post('/decrypt', upload.single('pdf'), decryptPdf);
+router.post('/compress', upload.single('pdf'), validatePdfFile, compressPdf);
+router.post('/encrypt', upload.single('pdf'), validatePdfFile, encryptPdf);
+router.post('/decrypt', upload.single('pdf'), validatePdfFile, decryptPdf);
 
 module.exports = router;
