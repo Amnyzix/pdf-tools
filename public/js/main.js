@@ -1,5 +1,8 @@
+import { initTheme } from './core/theme.js';
 import { initNavigation } from './core/navigation.js';
 import { initDragAndDrop } from './core/dragAndDrop.js';
+import { initSmartDrop } from './core/smartDrop.js';
+import { initCommandPalette } from './core/commandPalette.js';
 import { initMerge } from './features/merge.js';
 import { initSplit } from './features/split.js';
 import { initCompress } from './features/compress.js';
@@ -12,8 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.pdfjsLib) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js';
     }
+    initTheme();
     initNavigation();
     initDragAndDrop();
+    initSmartDrop();
+    initCommandPalette();
     initMerge();
     initSplit();
     initCompress();

@@ -1,15 +1,52 @@
+button {
+    touch-action: manipulation;
+}
+
+html:not(.ocr-enabled) [data-ocr-only] {
+    display: none !important;
+}
+
+html.dark body {
+    background-image: radial-gradient(ellipse 80% 45% at 50% -15%, rgba(59, 130, 246, 0.11), transparent);
+    background-repeat: no-repeat;
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
 .animate-fadeIn {
-    animation: fadeIn 0.3s ease-in-out;
+    animation: fadeIn 0.25s ease-out;
 }
 
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(8px);
     }
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+.animate-toastIn {
+    animation: toastIn 0.2s ease-out;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }
 

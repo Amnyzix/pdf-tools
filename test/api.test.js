@@ -85,11 +85,17 @@ test('GET / has no external CDN references and serves all local assets', async (
     const scriptOrLinkTags = html.match(/<(script|link)\b[^>]*>/gi) || [];
     for (const tag of scriptOrLinkTags) {
         assert.doesNotMatch(tag, /https?:\/\//i, `Found external URL in tag: ${tag}`);
+        if (/^<script\b/i.test(tag)) {
+            assert.match(tag, /\bsrc=/i, `Inline <script> violates strict CSP: ${tag}`);
+        }
     }
 
     const localAssets = [
         '/css/tailwind.css',
         '/css/styles.css',
+        '/manifest.json',
+        '/icons/icon.svg',
+        '/js/core/theme-init.js',
         '/vendor/pdf-lib.min.js',
         '/vendor/Sortable.min.js',
         '/vendor/lucide.min.js',

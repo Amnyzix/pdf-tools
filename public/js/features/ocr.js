@@ -1,4 +1,6 @@
-import { downloadBlob, formatBytes } from '../core/utils.js';
+import { downloadBlob, ensurePdfFilename, formatBytes, renderChainBar } from '../core/utils.js';
+import { showView } from '../core/navigation.js';
+import { showToast } from '../core/toast.js';
 
 const LANGUAGE_LABELS = {
     fra: 'Français (fra)',
@@ -30,6 +32,7 @@ export async function initOcr() {
         if (!res.ok) return;
         const data = await res.json();
         if (!data?.ocr?.enabled || !Array.isArray(data.ocr.languages) || data.ocr.languages.length === 0) {
+            document.documentElement.classList.remove('ocr-enabled');
             return;
         }
         ocrEnabled = true;
@@ -40,9 +43,14 @@ export async function initOcr() {
 
     if (!ocrEnabled) return;
 
+    document.documentElement.classList.add('ocr-enabled');
     document.querySelectorAll('[data-ocr-only]').forEach((el) => {
         el.classList.remove('hidden');
     });
+
+    if (window.location.hash === '#ocr') {
+        showView('ocr', { updateHash: false });
+    }
 
     let ocrFile = null;
     let currentJobId = null;
@@ -56,6 +64,7 @@ export async function initOcr() {
     const ocrLanguages = document.getElementById('ocrLanguages');
     const ocrDeskew = document.getElementById('ocrDeskew');
     const ocrRotatePages = document.getElementById('ocrRotatePages');
+    const ocrOutputName = document.getElementById('ocrOutputName');
     const btnOcrReset = document.getElementById('btnOcrReset');
     const btnOcrAction = document.getElementById('btnOcrAction');
 
@@ -66,6 +75,7 @@ export async function initOcr() {
     const ocrFeedback = document.getElementById('ocrFeedback');
     const btnOcrCancel = document.getElementById('btnOcrCancel');
     const btnOcrNew = document.getElementById('btnOcrNew');
+    const ocrResultBar = document.getElementById('ocrResultBar');
 
     function getSelectedLanguages() {
         return Array.from(ocrLanguages.querySelectorAll('input[type="checkbox"]:checked'))
@@ -88,7 +98,7 @@ export async function initOcr() {
 
         availableLanguages.forEach((code) => {
             const label = document.createElement('label');
-            label.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-gray-300 text-sm text-gray-700 cursor-pointer hover:border-teal-500 transition';
+            label.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-neutral-900 border border-gray-300 dark:border-neutral-600 text-sm text-gray-700 dark:text-neutral-200 cursor-pointer hover:border-teal-500 transition';
 
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
@@ -128,11 +138,11 @@ export async function initOcr() {
         ocrFeedback.textContent = message;
         ocrFeedback.className = 'text-sm rounded-lg px-4 py-2 w-full';
         if (tone === 'error') {
-            ocrFeedback.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
+            ocrFeedback.classList.add('bg-rose-50', 'dark:bg-rose-950/50', 'text-rose-700', 'dark:text-rose-200', 'border', 'border-rose-200', 'dark:border-rose-800');
         } else if (tone === 'success') {
-            ocrFeedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+            ocrFeedback.classList.add('bg-emerald-50', 'dark:bg-emerald-950/50', 'text-emerald-700', 'dark:text-emerald-200', 'border', 'border-emerald-200', 'dark:border-emerald-800');
         } else {
-            ocrFeedback.classList.add('bg-gray-100', 'text-gray-700', 'border', 'border-gray-200');
+            ocrFeedback.classList.add('bg-gray-100', 'dark:bg-neutral-700', 'text-gray-700', 'dark:text-neutral-200', 'border', 'border-gray-200', 'dark:border-neutral-600');
         }
     }
 
@@ -153,10 +163,13 @@ export async function initOcr() {
         currentJobId = null;
         ocrFile = null;
         ocrInput.value = '';
+        ocrOutputName.value = '';
         ocrUploadZone.classList.remove('hidden');
         ocrControls.classList.add('hidden');
         ocrProgress.classList.add('hidden');
         ocrFeedback.classList.add('hidden');
+        ocrResultBar.classList.add('hidden');
+        ocrResultBar.textContent = '';
         ocrElapsed.textContent = '';
         btnOcrCancel.classList.remove('hidden');
         btnOcrCancel.disabled = false;
@@ -185,7 +198,7 @@ export async function initOcr() {
             if (currentJobId !== jobId) return;
 
             if (status.status === 'queued') {
-                setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 animate-spin');
+                setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 dark:text-teal-400 animate-spin');
                 ocrStatusText.textContent = status.queuePosition > 1
                     ? `Queued (position ${status.queuePosition})...`
                     : 'Waiting in queue...';
@@ -195,7 +208,7 @@ export async function initOcr() {
             }
 
             if (status.status === 'running') {
-                setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 animate-spin');
+                setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 dark:text-teal-400 animate-spin');
                 ocrStatusText.textContent = 'Running text recognition...';
                 ocrElapsed.textContent = formatElapsed(status.elapsedMs || 0);
                 pollTimer = setTimeout(() => pollJob(jobId), POLL_INTERVAL_MS);
@@ -220,16 +233,25 @@ export async function initOcr() {
                 }
 
                 const blob = await dlRes.blob();
-                const fileName = ocrFile ? `OCR_${ocrFile.name}` : 'OCR_Document.pdf';
+                const fallbackName = ocrFile ? `OCR_${ocrFile.name}` : 'OCR_Document.pdf';
+                const fileName = ensurePdfFilename(ocrOutputName.value, fallbackName);
                 downloadBlob(blob, fileName);
+                showToast(`OCR complete: downloaded ${fileName}.`, 'success');
 
                 showFinishedState(
                     'check-circle-2',
-                    'w-8 h-8 text-emerald-600',
+                    'w-8 h-8 text-emerald-600 dark:text-emerald-400',
                     'OCR complete',
                     `Downloaded ${fileName}. Temporary server files have been deleted.`,
                     'success'
                 );
+
+                renderChainBar(ocrResultBar, blob, fileName, {
+                    excludeView: 'ocr',
+                    summaryText: `OCR complete (${formatBytes(blob.size)})`,
+                    summaryTone: 'success',
+                    onReset: resetView
+                });
                 return;
             }
 
@@ -272,9 +294,11 @@ export async function initOcr() {
 
         ocrFileInfo.textContent = ocrFile.name;
         ocrOriginalSize.textContent = formatBytes(ocrFile.size);
+        ocrOutputName.value = `OCR_${ocrFile.name}`;
 
         ocrUploadZone.classList.add('hidden');
         ocrProgress.classList.add('hidden');
+        ocrResultBar.classList.add('hidden');
         ocrControls.classList.remove('hidden');
         updateStartButtonState();
         lucide.createIcons();
@@ -295,6 +319,7 @@ export async function initOcr() {
             console.error(err);
         }
 
+        showToast('OCR job cancelled.', 'info');
         showFinishedState(
             'alert-circle',
             'w-8 h-8 text-gray-500',
@@ -312,11 +337,13 @@ export async function initOcr() {
         ocrControls.classList.add('hidden');
         ocrProgress.classList.remove('hidden');
         ocrFeedback.classList.add('hidden');
+        ocrResultBar.classList.add('hidden');
+        ocrResultBar.textContent = '';
         ocrElapsed.textContent = '';
         btnOcrCancel.classList.remove('hidden');
         btnOcrCancel.disabled = false;
         btnOcrNew.classList.add('hidden');
-        setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 animate-spin');
+        setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 dark:text-teal-400 animate-spin');
         ocrStatusText.textContent = 'Uploading PDF...';
 
         try {
@@ -340,6 +367,7 @@ export async function initOcr() {
             pollTimer = setTimeout(() => pollJob(currentJobId), 500);
         } catch (err) {
             console.error(err);
+            showToast(err.message || 'An error occurred while starting OCR.', 'error');
             showFinishedState(
                 'alert-circle',
                 'w-8 h-8 text-rose-600',

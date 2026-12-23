@@ -1,14 +1,19 @@
 const express = require('express');
+const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
 const { PORT, MAX_FILE_SIZE_MB } = require('./src/config');
 const createPdfRoutes = require('./src/routes/pdfRoutes');
+const { detectCapabilities } = require('./src/services/capabilities');
 const { defaultJobManager } = require('./src/controllers/ocrController');
 const {
     cleanupFiles,
     purgeStaleTempFiles,
     startTempCleanupScheduler
 } = require('./src/utils/fileCleanup');
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const INDEX_HTML_PATH = path.join(PUBLIC_DIR, 'index.html');
 
 const CSP_POLICY = [
     "default-src 'self'",
@@ -22,8 +27,9 @@ const CSP_POLICY = [
     "frame-ancestors 'none'"
 ].join('; ');
 
-function createApp({ ocrController } = {}) {
+function createApp({ ocrController, getCapabilities = detectCapabilities } = {}) {
     const app = express();
+    const indexTemplate = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
     app.disable('x-powered-by');
 
     app.use((req, res, next) => {
@@ -41,7 +47,24 @@ function createApp({ ocrController } = {}) {
         });
     });
 
-    app.use(express.static(path.join(__dirname, 'public')));
+    app.get(['/', '/index.html'], async (req, res) => {
+        let ocrEnabled = false;
+        try {
+            const caps = await getCapabilities();
+            ocrEnabled = Boolean(caps && caps.ocr && caps.ocr.enabled);
+        } catch {
+            ocrEnabled = false;
+        }
+
+        const html = ocrEnabled
+            ? indexTemplate.replace('<html lang="en">', '<html lang="en" class="ocr-enabled">')
+            : indexTemplate;
+
+        res.setHeader('Cache-Control', 'no-cache');
+        res.type('html').send(html);
+    });
+
+    app.use(express.static(PUBLIC_DIR, { index: false }));
     app.use('/api', createPdfRoutes(ocrController ? { ocrController } : undefined));
 
     app.use(async (err, req, res, next) => {
@@ -76,6 +99,7 @@ function createApp({ ocrController } = {}) {
 if (require.main === module) {
     const app = createApp();
     const sweepInterval = startTempCleanupScheduler();
+    detectCapabilities().catch(() => {});
     const server = app.listen(PORT, () => {
         console.log(`Server running at http://localhost:${PORT}`);
     });

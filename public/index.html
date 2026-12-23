@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb" id="metaThemeColor">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>PDF Local Suite</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+    <script src="/js/core/theme-init.js"></script>
     <link rel="stylesheet" href="/css/tailwind.css">
     <link rel="stylesheet" href="/css/styles.css">
     <script src="/vendor/pdf-lib.min.js"></script>
@@ -11,366 +16,610 @@
     <script src="/vendor/lucide.min.js"></script>
     <script src="/vendor/pdf.min.js"></script>
 </head>
-<body class="bg-gray-100 text-gray-800 font-sans min-h-screen">
+<body class="bg-gray-100 dark:bg-neutral-950 text-gray-800 dark:text-neutral-100 font-sans min-h-screen transition-colors">
 
-    <nav class="bg-white shadow-sm border-b border-gray-200 px-8 py-4 flex justify-between items-center">
-        <h1 data-view="home" class="text-xl font-bold text-blue-600 cursor-pointer flex items-center gap-2">
-            <i data-lucide="blocks"></i> My PDF Tools
-        </h1>
-        <div class="space-x-4">
-            <button data-view="merge" class="text-gray-600 hover:text-blue-600 font-medium">Merge</button>
-            <button data-view="split" class="text-gray-600 hover:text-blue-600 font-medium">Split</button>
-            <button data-view="img2pdf" class="text-gray-600 hover:text-blue-600 font-medium">Images to PDF</button>
-            <button data-view="organize" class="text-gray-600 hover:text-blue-600 font-medium">Organize</button>
-            <button data-view="compress" class="text-gray-600 hover:text-blue-600 font-medium">Compress</button>
-            <button data-view="vault" class="text-gray-600 hover:text-blue-600 font-medium">Secure</button>
-            <button data-view="ocr" data-ocr-only class="hidden text-gray-600 hover:text-teal-600 font-medium">OCR</button>
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur shadow-sm border-b border-gray-200 dark:border-neutral-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-14 sm:h-16 flex items-center justify-between gap-3">
+            <button type="button" data-view="home" class="text-lg sm:text-xl font-bold text-blue-600 dark:text-blue-400 cursor-pointer flex items-center gap-2 shrink-0">
+                <i data-lucide="blocks" class="w-6 h-6"></i>
+                <span>My PDF Tools</span>
+            </button>
+
+            <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1">
+                <button type="button" data-view="merge" data-nav-view="merge" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Merge</button>
+                <button type="button" data-view="split" data-nav-view="split" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Split</button>
+                <button type="button" data-view="img2pdf" data-nav-view="img2pdf" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Images</button>
+                <button type="button" data-view="organize" data-nav-view="organize" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Organize</button>
+                <button type="button" data-view="compress" data-nav-view="compress" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Compress</button>
+                <button type="button" data-view="vault" data-nav-view="vault" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Secure</button>
+                <button type="button" data-view="ocr" data-nav-view="ocr" data-ocr-only class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">OCR</button>
+            </nav>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" id="btnCommandPalette" class="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-sm text-gray-500 dark:text-neutral-400 bg-gray-100/80 dark:bg-neutral-800/80 border border-gray-200 dark:border-neutral-700 hover:border-gray-300 dark:hover:border-neutral-600 hover:text-gray-800 dark:hover:text-neutral-100 transition" aria-label="Open command palette" title="Quick search (Ctrl+K)">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline text-xs font-medium">Search</span>
+                    <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-gray-500 dark:text-neutral-400 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700 rounded">Ctrl K</kbd>
+                </button>
+                <button type="button" id="btnThemeToggle" class="p-2 rounded-lg text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition shrink-0" aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <i data-lucide="moon" class="w-5 h-5"></i>
+                </button>
+            </div>
         </div>
-    </nav>
 
-    <main class="max-w-6xl mx-auto p-10">
-        
-        <section id="view-home" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div data-view="merge" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group">
-                <div class="mb-4 text-blue-500 bg-blue-50 w-14 h-14 flex items-center justify-center rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                    <i data-lucide="copy-plus" class="w-8 h-8"></i>
-                </div>
-                <h2 class="text-xl font-bold group-hover:text-blue-600 transition-colors">Merge PDF</h2>
-                <p class="text-gray-500 mt-2">Combine several files into a single organized document.</p>
-            </div>
-            
-            <div data-view="split" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group">
-                <div class="mb-4 text-emerald-500 bg-emerald-50 w-14 h-14 flex items-center justify-center rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                    <i data-lucide="scissors" class="w-8 h-8"></i>
-                </div>
-                <h2 class="text-xl font-bold group-hover:text-emerald-600 transition-colors">Split / Extract</h2>
-                <p class="text-gray-500 mt-2">Extract specific pages visually.</p>
-            </div>
+        <nav aria-label="Mobile navigation" class="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2 border-t border-gray-100 dark:border-neutral-800">
+            <button type="button" data-view="home" data-nav-view="home" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Home</button>
+            <button type="button" data-view="merge" data-nav-view="merge" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Merge</button>
+            <button type="button" data-view="split" data-nav-view="split" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Split</button>
+            <button type="button" data-view="img2pdf" data-nav-view="img2pdf" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Images</button>
+            <button type="button" data-view="organize" data-nav-view="organize" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Organize</button>
+            <button type="button" data-view="compress" data-nav-view="compress" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Compress</button>
+            <button type="button" data-view="vault" data-nav-view="vault" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Secure</button>
+            <button type="button" data-view="ocr" data-nav-view="ocr" data-ocr-only class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">OCR</button>
+        </nav>
+    </header>
 
-            <div data-view="img2pdf" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group">
-                <div class="mb-4 text-orange-500 bg-orange-50 w-14 h-14 flex items-center justify-center rounded-lg group-hover:bg-orange-600 group-hover:text-white transition-colors">
-                    <i data-lucide="images" class="w-8 h-8"></i>
+    <main class="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+
+        <section id="view-home" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <div data-view="merge" class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
+                <div class="mb-4 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <i data-lucide="copy-plus" class="w-7 h-7 sm:w-8 sm:h-8"></i>
                 </div>
-                <h2 class="text-xl font-bold group-hover:text-orange-600 transition-colors">Images to PDF</h2>
-                <p class="text-gray-500 mt-2">Convert your photos (JPG/PNG) into a single PDF document.</p>
+                <h2 class="text-lg sm:text-xl font-bold group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Merge PDF</h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Combine several files into a single organized document.</p>
             </div>
 
-            <div data-view="organize" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group">
-                <div class="mb-4 text-indigo-500 bg-indigo-50 w-14 h-14 flex items-center justify-center rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                    <i data-lucide="layout-grid" class="w-8 h-8"></i>
+            <div data-view="split" class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-emerald-500 dark:hover:border-emerald-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
+                <div class="mb-4 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <i data-lucide="scissors" class="w-7 h-7 sm:w-8 sm:h-8"></i>
                 </div>
-                <h2 class="text-xl font-bold group-hover:text-indigo-600 transition-colors">Organize PDF</h2>
-                <p class="text-gray-500 mt-2">Reorder, rotate, or delete specific pages visually.</p>
+                <h2 class="text-lg sm:text-xl font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">Split / Extract</h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Extract specific pages visually or by range.</p>
             </div>
 
-            <div data-view="compress" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group">
-                <div class="mb-4 text-purple-500 bg-purple-50 w-14 h-14 flex items-center justify-center rounded-lg group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                    <i data-lucide="minimize-2" class="w-8 h-8"></i>
+            <div data-view="img2pdf" class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-orange-500 dark:hover:border-orange-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
+                <div class="mb-4 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                    <i data-lucide="images" class="w-7 h-7 sm:w-8 sm:h-8"></i>
                 </div>
-                <h2 class="text-xl font-bold group-hover:text-purple-600 transition-colors">Compress PDF</h2>
-                <p class="text-gray-500 mt-2">Reduce the size of your heavy documents.</p>
+                <h2 class="text-lg sm:text-xl font-bold group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">Images to PDF</h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Convert your photos (JPG/PNG) into a single PDF document.</p>
             </div>
 
-            <div data-view="vault" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group">
-                <div class="mb-4 text-rose-500 bg-rose-50 w-14 h-14 flex items-center justify-center rounded-lg group-hover:bg-rose-600 group-hover:text-white transition-colors">
-                    <i data-lucide="lock" class="w-8 h-8"></i>
+            <div data-view="organize" class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-indigo-500 dark:hover:border-indigo-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
+                <div class="mb-4 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    <i data-lucide="layout-grid" class="w-7 h-7 sm:w-8 sm:h-8"></i>
                 </div>
-                <h2 class="text-xl font-bold group-hover:text-rose-600 transition-colors">Vault (Security)</h2>
-                <p class="text-gray-500 mt-2">Add or remove a password from your PDF documents.</p>
+                <h2 class="text-lg sm:text-xl font-bold group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Organize PDF</h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Reorder, rotate, or delete specific pages visually.</p>
             </div>
 
-            <div data-view="ocr" data-ocr-only class="hidden bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-teal-500 hover:shadow-md cursor-pointer transition-all group">
-                <div class="mb-4 text-teal-600 bg-teal-50 w-14 h-14 flex items-center justify-center rounded-lg group-hover:bg-teal-600 group-hover:text-white transition-colors">
-                    <i data-lucide="scan-text" class="w-8 h-8"></i>
+            <div data-view="compress" class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-purple-500 dark:hover:border-purple-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
+                <div class="mb-4 text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                    <i data-lucide="minimize-2" class="w-7 h-7 sm:w-8 sm:h-8"></i>
                 </div>
-                <h2 class="text-xl font-bold group-hover:text-teal-600 transition-colors">OCR PDF</h2>
-                <p class="text-gray-500 mt-2">Make scanned PDFs searchable with text recognition.</p>
+                <h2 class="text-lg sm:text-xl font-bold group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">Compress PDF</h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Reduce the size of your heavy documents with Ghostscript.</p>
+            </div>
+
+            <div data-view="vault" class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-rose-500 dark:hover:border-rose-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
+                <div class="mb-4 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                    <i data-lucide="lock" class="w-7 h-7 sm:w-8 sm:h-8"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Vault (Security)</h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Add or remove AES-256 password protection on PDFs.</p>
+            </div>
+
+            <div data-view="ocr" data-ocr-only class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-teal-500 dark:hover:border-teal-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
+                <div class="mb-4 text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                    <i data-lucide="scan-text" class="w-7 h-7 sm:w-8 sm:h-8"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">OCR PDF</h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Make scanned PDFs searchable with text recognition.</p>
             </div>
         </section>
 
         <section id="view-merge" class="hidden animate-fadeIn">
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 max-w-3xl mx-auto">
-                <div class="flex items-center gap-3 mb-6">
-                    <i data-lucide="copy-plus" class="text-blue-600 w-7 h-7"></i>
-                    <h2 class="text-2xl font-bold">Merge your PDFs</h2>
+            <div class="bg-white dark:bg-neutral-900 p-5 sm:p-8 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 max-w-3xl mx-auto">
+                <button type="button" data-view="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 mb-4 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> All tools
+                </button>
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i data-lucide="copy-plus" class="text-blue-600 dark:text-blue-400 w-7 h-7 shrink-0"></i>
+                        <h2 class="text-xl sm:text-2xl font-bold truncate">Merge your PDFs</h2>
+                    </div>
+                    <button type="button" id="btnMergeReset" class="hidden text-sm font-semibold text-gray-500 dark:text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 shrink-0 transition">Clear all</button>
                 </div>
-                <div data-file-trigger="mergeInput" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50 cursor-pointer hover:border-blue-400 transition-colors flex flex-col items-center justify-center">
-                    <i data-lucide="upload-cloud" class="text-gray-400 w-10 h-10 mb-2"></i>
+                <div data-file-trigger="mergeInput" class="border-2 border-dashed border-gray-300 dark:border-neutral-700 rounded-lg p-6 sm:p-8 text-center bg-gray-50 dark:bg-neutral-800/50 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition-colors flex flex-col items-center justify-center">
+                    <i data-lucide="upload-cloud" class="text-gray-400 dark:text-neutral-500 w-9 h-9 sm:w-10 sm:h-10 mb-2"></i>
                     <input type="file" id="mergeInput" multiple accept="application/pdf" class="hidden">
-                    <span id="mergeLabel" class="text-blue-600 font-semibold">Click or drop PDF files here</span>
+                    <span id="mergeLabel" class="text-blue-600 dark:text-blue-400 font-semibold text-sm sm:text-base">Click or drop PDF files here</span>
                 </div>
                 <ul id="mergeList" class="mt-4 space-y-2"></ul>
-                <button id="btnMergeAction" class="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition opacity-50 flex justify-center items-center gap-2" disabled>
-                    <i data-lucide="download"></i> Merge and Download
+                <div class="mt-5">
+                    <label for="mergeOutputName" class="block text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-1.5">Output filename</label>
+                    <div class="relative">
+                        <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="mergeOutputName" value="Merged_Document.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <button id="btnMergeAction" class="mt-5 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition opacity-50 cursor-not-allowed flex justify-center items-center gap-2" disabled>
+                    <i data-lucide="download" class="w-5 h-5"></i> Merge and Download
                 </button>
+                <div id="mergeResultBar" class="hidden"></div>
             </div>
         </section>
 
         <section id="view-split" class="hidden animate-fadeIn">
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center gap-3 mb-6">
-                    <i data-lucide="scissors" class="text-emerald-600 w-7 h-7"></i>
-                    <h2 class="text-2xl font-bold">Split or Extract pages</h2>
+            <div class="bg-white dark:bg-neutral-900 p-5 sm:p-8 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800">
+                <button type="button" data-view="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-emerald-600 dark:hover:text-emerald-400 mb-4 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> All tools
+                </button>
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i data-lucide="scissors" class="text-emerald-600 dark:text-emerald-400 w-7 h-7 shrink-0"></i>
+                        <h2 class="text-xl sm:text-2xl font-bold truncate">Split or Extract pages</h2>
+                    </div>
+                    <button type="button" id="btnSplitReset" class="hidden text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0">Change file</button>
                 </div>
-                
-                <div id="splitUploadZone" data-file-trigger="splitInput" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50 cursor-pointer hover:border-emerald-400 transition-colors flex flex-col items-center justify-center max-w-3xl mx-auto">
-                    <i data-lucide="file-up" class="text-gray-400 w-10 h-10 mb-2"></i>
+
+                <div id="splitUploadZone" data-file-trigger="splitInput" class="border-2 border-dashed border-gray-300 dark:border-neutral-700 rounded-lg p-6 sm:p-8 text-center bg-gray-50 dark:bg-neutral-800/50 cursor-pointer hover:border-emerald-400 dark:hover:border-emerald-500 transition-colors flex flex-col items-center justify-center max-w-3xl mx-auto">
+                    <i data-lucide="file-up" class="text-gray-400 dark:text-neutral-500 w-9 h-9 sm:w-10 sm:h-10 mb-2"></i>
                     <input type="file" id="splitInput" accept="application/pdf" class="hidden">
-                    <span class="text-emerald-600 font-semibold">Choose or drop a PDF to split</span>
+                    <span class="text-emerald-600 dark:text-emerald-400 font-semibold text-sm sm:text-base">Choose or drop a PDF to split</span>
                 </div>
 
-                <div id="splitWorkspace" class="hidden mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
-                    <div class="lg:col-span-4 space-y-5 sticky top-4 h-fit">
-                        <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100">
-                            <p id="splitFileInfo" class="font-medium text-emerald-800 break-words"></p>
-                        </div>
-                        
-                        <div>
-                            <label class="block text-sm font-semibold mb-2 text-gray-700">Pages to extract:</label>
-                            <input type="text" id="pagesToExtract" placeholder="E.g.: 1-3, 5" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-mono text-lg">
-                            <p class="text-xs text-gray-500 mt-2">Type the numbers or click on pages to the right.</p>
+                <div id="splitWorkspace" class="hidden mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+                    <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-20 h-fit">
+                        <div class="p-4 bg-emerald-50 dark:bg-emerald-950/50 rounded-lg border border-emerald-100 dark:border-emerald-900">
+                            <p id="splitFileInfo" class="font-medium text-sm text-emerald-800 dark:text-emerald-200 break-words"></p>
                         </div>
 
-                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 flex justify-between items-center">
-                            <span class="font-semibold text-gray-700">Total selected:</span>
-                            <span id="selectedPagesCount" class="text-xl font-bold text-emerald-600">0</span>
+                        <div>
+                            <label for="pagesToExtract" class="block text-sm font-semibold mb-1.5 text-gray-700 dark:text-neutral-300">Pages to extract:</label>
+                            <input type="text" id="pagesToExtract" placeholder="E.g.: 1-3, 5" class="w-full p-3 border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-800 dark:text-neutral-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-mono text-base">
+                            <p class="text-xs text-gray-500 dark:text-neutral-400 mt-1.5">Type page ranges or tap previews.</p>
+                            <div class="flex gap-2 mt-2">
+                                <button type="button" id="btnSplitSelectAll" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 transition">Select all</button>
+                                <button type="button" id="btnSplitClear" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 transition">Clear</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="splitOutputName" class="block text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-1.5">Output filename</label>
+                            <div class="relative">
+                                <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="splitOutputName" placeholder="Extracted_Document.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 dark:bg-neutral-800/70 p-3.5 rounded-lg border border-gray-200 dark:border-neutral-700 flex justify-between items-center">
+                            <span class="font-semibold text-sm text-gray-700 dark:text-neutral-300">Total selected:</span>
+                            <span id="selectedPagesCount" class="text-xl font-bold text-emerald-600 dark:text-emerald-400">0</span>
                         </div>
 
                         <button id="btnSplitAction" class="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition flex justify-center items-center gap-2 opacity-50 cursor-not-allowed" disabled>
-                            <i data-lucide="file-output"></i> Extract PDF
+                            <i data-lucide="file-output" class="w-5 h-5"></i> Extract PDF
                         </button>
+                        <div id="splitResultBar" class="hidden"></div>
                     </div>
 
-                    <div class="lg:col-span-8 bg-gray-200 rounded-xl p-6 h-[700px] overflow-y-auto shadow-inner">
-                        <div id="previewColumn" class="flex flex-col items-center space-y-6"></div>
+                    <div class="lg:col-span-8 bg-gray-200 dark:bg-neutral-800 rounded-xl p-4 sm:p-6 h-[60vh] lg:h-[700px] overflow-y-auto shadow-inner">
+                        <div id="previewColumn" class="flex flex-col items-center space-y-5"></div>
                     </div>
                 </div>
             </div>
         </section>
 
         <section id="view-compress" class="hidden animate-fadeIn">
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 max-w-3xl mx-auto">
-                <div class="flex items-center gap-3 mb-6">
-                    <i data-lucide="minimize-2" class="text-purple-600 w-7 h-7"></i>
-                    <h2 class="text-2xl font-bold">Compress a PDF</h2>
-                </div>
-                
-                <div id="compressUploadZone" data-file-trigger="compressInput" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50 cursor-pointer hover:border-purple-400 transition-colors flex flex-col items-center justify-center">
-                    <i data-lucide="file-down" class="text-gray-400 w-10 h-10 mb-2"></i>
-                    <input type="file" id="compressInput" accept="application/pdf" class="hidden">
-                    <span class="text-purple-600 font-semibold">Choose or drop a heavy PDF to compress</span>
+            <div class="bg-white dark:bg-neutral-900 p-5 sm:p-8 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 max-w-3xl mx-auto">
+                <button type="button" data-view="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-purple-600 dark:hover:text-purple-400 mb-4 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> All tools
+                </button>
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i data-lucide="minimize-2" class="text-purple-600 dark:text-purple-400 w-7 h-7 shrink-0"></i>
+                        <h2 class="text-xl sm:text-2xl font-bold truncate">Compress a PDF</h2>
+                    </div>
+                    <button type="button" id="btnCompressReset" class="hidden text-sm font-semibold text-purple-700 dark:text-purple-400 hover:underline shrink-0">Change file</button>
                 </div>
 
-                <div id="compressControls" class="hidden mt-6 space-y-6">
-                    <div class="p-4 bg-purple-50 rounded-lg border border-purple-100 flex justify-between items-center">
-                        <div class="flex items-center gap-3">
-                            <i data-lucide="file-archive" class="text-purple-600"></i>
-                            <p id="compressFileInfo" class="font-medium text-purple-800 truncate max-w-xs"></p>
+                <div id="compressUploadZone" data-file-trigger="compressInput" class="border-2 border-dashed border-gray-300 dark:border-neutral-700 rounded-lg p-6 sm:p-8 text-center bg-gray-50 dark:bg-neutral-800/50 cursor-pointer hover:border-purple-400 dark:hover:border-purple-500 transition-colors flex flex-col items-center justify-center">
+                    <i data-lucide="file-down" class="text-gray-400 dark:text-neutral-500 w-9 h-9 sm:w-10 sm:h-10 mb-2"></i>
+                    <input type="file" id="compressInput" accept="application/pdf" class="hidden">
+                    <span class="text-purple-600 dark:text-purple-400 font-semibold text-sm sm:text-base">Choose or drop a heavy PDF to compress</span>
+                </div>
+
+                <div id="compressControls" class="hidden mt-5 space-y-5">
+                    <div class="p-4 bg-purple-50 dark:bg-purple-950/50 rounded-lg border border-purple-100 dark:border-purple-900 flex justify-between items-center gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <i data-lucide="file-archive" class="text-purple-600 dark:text-purple-400 shrink-0"></i>
+                            <p id="compressFileInfo" class="font-medium text-sm text-purple-800 dark:text-purple-200 truncate"></p>
                         </div>
-                        <span id="compressOriginalSize" class="font-bold text-purple-700 bg-white px-3 py-1 rounded shadow-sm border border-purple-200"></span>
+                        <span id="compressOriginalSize" class="font-bold text-sm text-purple-700 dark:text-purple-300 bg-white dark:bg-neutral-900 px-3 py-1 rounded shadow-sm border border-purple-200 dark:border-purple-800 shrink-0"></span>
                     </div>
 
-                    <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
-                        <label class="block text-sm font-semibold mb-4 text-gray-700">Compression level:</label>
-                        <input type="range" id="compressSlider" min="0.1" max="0.9" step="0.1" value="0.5" class="w-full accent-purple-600 cursor-pointer">
-                        <div class="flex justify-between text-xs text-gray-500 mt-2 font-medium">
-                            <span>High compression (Low quality)</span>
-                            <span id="compressQualityLabel" class="text-purple-600 font-bold text-sm">Medium quality</span>
-                            <span>Low compression (High quality)</span>
+                    <div>
+                        <p class="block text-sm font-semibold mb-2.5 text-gray-700 dark:text-neutral-300">Compression preset:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="cursor-pointer block">
+                                <input type="radio" name="compressQuality" value="screen" class="sr-only peer">
+                                <div class="p-3.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800/60 peer-checked:border-purple-600 dark:peer-checked:border-purple-400 peer-checked:bg-purple-50 dark:peer-checked:bg-purple-950/50 transition h-full">
+                                    <p class="font-bold text-sm text-gray-800 dark:text-neutral-100">Maximum</p>
+                                    <p class="text-xs font-semibold text-purple-600 dark:text-purple-400 mt-0.5">72 dpi · Screen</p>
+                                    <p class="text-xs text-gray-500 dark:text-neutral-400 mt-1">Smallest size for sharing or email.</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer block">
+                                <input type="radio" name="compressQuality" value="ebook" class="sr-only peer" checked>
+                                <div class="p-3.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800/60 peer-checked:border-purple-600 dark:peer-checked:border-purple-400 peer-checked:bg-purple-50 dark:peer-checked:bg-purple-950/50 transition h-full">
+                                    <p class="font-bold text-sm text-gray-800 dark:text-neutral-100">Balanced</p>
+                                    <p class="text-xs font-semibold text-purple-600 dark:text-purple-400 mt-0.5">150 dpi · eBook</p>
+                                    <p class="text-xs text-gray-500 dark:text-neutral-400 mt-1">Recommended for most PDFs.</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer block">
+                                <input type="radio" name="compressQuality" value="printer" class="sr-only peer">
+                                <div class="p-3.5 rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800/60 peer-checked:border-purple-600 dark:peer-checked:border-purple-400 peer-checked:bg-purple-50 dark:peer-checked:bg-purple-950/50 transition h-full">
+                                    <p class="font-bold text-sm text-gray-800 dark:text-neutral-100">High quality</p>
+                                    <p class="text-xs font-semibold text-purple-600 dark:text-purple-400 mt-0.5">300 dpi · Print</p>
+                                    <p class="text-xs text-gray-500 dark:text-neutral-400 mt-1">Best detail for printing.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="compressOutputName" class="block text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-1.5">Output filename</label>
+                        <div class="relative">
+                            <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="compressOutputName" placeholder="Compressed_Document.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-purple-500 outline-none">
                         </div>
                     </div>
 
                     <button id="btnCompressAction" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition flex justify-center items-center gap-2">
-                        <i data-lucide="minimize"></i> Start compression
+                        <i data-lucide="minimize" class="w-5 h-5"></i> Start compression
                     </button>
+                    <div id="compressResultBar" class="hidden"></div>
                 </div>
             </div>
         </section>
 
         <section id="view-img2pdf" class="hidden animate-fadeIn">
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 max-w-3xl mx-auto">
-                <div class="flex items-center gap-3 mb-6">
-                    <i data-lucide="images" class="text-orange-600 w-7 h-7"></i>
-                    <h2 class="text-2xl font-bold">Convert Images to PDF</h2>
-                </div>
-
-                <div data-file-trigger="imgInput" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50 cursor-pointer hover:border-orange-400 transition-colors flex flex-col items-center justify-center">
-                    <i data-lucide="image-plus" class="text-gray-400 w-10 h-10 mb-2"></i>
-                    <input type="file" id="imgInput" multiple accept="image/png, image/jpeg" class="hidden">
-                    <span class="text-orange-600 font-semibold">Click or drop images (JPG, PNG)</span>
-                </div>
-
-                <div id="imgList" class="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
-
-                <button id="btnImgAction" class="mt-8 w-full bg-orange-600 text-white py-3 rounded-lg font-semibold hover:bg-orange-700 transition flex justify-center items-center gap-2 opacity-50 cursor-not-allowed" disabled>
-                    <i data-lucide="file-text"></i> Generate PDF
+            <div class="bg-white dark:bg-neutral-900 p-5 sm:p-8 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 max-w-3xl mx-auto">
+                <button type="button" data-view="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-orange-600 dark:hover:text-orange-400 mb-4 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> All tools
                 </button>
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i data-lucide="images" class="text-orange-600 dark:text-orange-400 w-7 h-7 shrink-0"></i>
+                        <h2 class="text-xl sm:text-2xl font-bold truncate">Convert Images to PDF</h2>
+                    </div>
+                    <button type="button" id="btnImgReset" class="hidden text-sm font-semibold text-gray-500 dark:text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 shrink-0 transition">Clear all</button>
+                </div>
+
+                <div data-file-trigger="imgInput" class="border-2 border-dashed border-gray-300 dark:border-neutral-700 rounded-lg p-6 sm:p-8 text-center bg-gray-50 dark:bg-neutral-800/50 cursor-pointer hover:border-orange-400 dark:hover:border-orange-500 transition-colors flex flex-col items-center justify-center">
+                    <i data-lucide="image-plus" class="text-gray-400 dark:text-neutral-500 w-9 h-9 sm:w-10 sm:h-10 mb-2"></i>
+                    <input type="file" id="imgInput" multiple accept="image/png, image/jpeg" class="hidden">
+                    <span class="text-orange-600 dark:text-orange-400 font-semibold text-sm sm:text-base">Click or drop images (JPG, PNG)</span>
+                </div>
+
+                <div id="imgList" class="mt-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+
+                <div class="mt-5">
+                    <label for="imgOutputName" class="block text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-1.5">Output filename</label>
+                    <div class="relative">
+                        <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="imgOutputName" value="Converted_Images.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                </div>
+
+                <button id="btnImgAction" class="mt-5 w-full bg-orange-600 text-white py-3 rounded-lg font-semibold hover:bg-orange-700 transition flex justify-center items-center gap-2 opacity-50 cursor-not-allowed" disabled>
+                    <i data-lucide="file-text" class="w-5 h-5"></i> Generate PDF
+                </button>
+                <div id="imgResultBar" class="hidden"></div>
             </div>
         </section>
 
         <section id="view-organize" class="hidden animate-fadeIn">
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
-                <div class="flex items-center justify-between mb-6">
-                    <div class="flex items-center gap-3">
-                        <i data-lucide="layout-grid" class="text-indigo-600 w-7 h-7"></i>
-                        <h2 class="text-2xl font-bold">Organize PDF Pages</h2>
+            <div class="bg-white dark:bg-neutral-900 p-5 sm:p-8 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800">
+                <button type="button" data-view="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-indigo-600 dark:hover:text-indigo-400 mb-4 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> All tools
+                </button>
+                <div class="flex items-center justify-between gap-3 mb-5 flex-wrap">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i data-lucide="layout-grid" class="text-indigo-600 dark:text-indigo-400 w-7 h-7 shrink-0"></i>
+                        <h2 class="text-xl sm:text-2xl font-bold truncate">Organize PDF Pages</h2>
                     </div>
-                    <span id="organizePageCount" class="hidden text-sm font-semibold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full"></span>
+                    <span id="organizePageCount" class="hidden text-xs sm:text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-3 py-1 rounded-full"></span>
                 </div>
 
-                <div id="organizeUploadZone" data-file-trigger="organizeInput" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50 cursor-pointer hover:border-indigo-400 transition-colors flex flex-col items-center justify-center max-w-3xl mx-auto">
-                    <i data-lucide="file-up" class="text-gray-400 w-10 h-10 mb-2"></i>
+                <div id="organizeUploadZone" data-file-trigger="organizeInput" class="border-2 border-dashed border-gray-300 dark:border-neutral-700 rounded-lg p-6 sm:p-8 text-center bg-gray-50 dark:bg-neutral-800/50 cursor-pointer hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors flex flex-col items-center justify-center max-w-3xl mx-auto">
+                    <i data-lucide="file-up" class="text-gray-400 dark:text-neutral-500 w-9 h-9 sm:w-10 sm:h-10 mb-2"></i>
                     <input type="file" id="organizeInput" accept="application/pdf" class="hidden">
-                    <span class="text-indigo-600 font-semibold">Click or drop a PDF to organize</span>
+                    <span class="text-indigo-600 dark:text-indigo-400 font-semibold text-sm sm:text-base">Click or drop a PDF to organize</span>
                 </div>
 
-                <div id="organizeWorkspace" class="hidden mt-6 space-y-6">
-                    <p class="text-sm text-gray-500 text-center">Drag and drop pages to reorder. Hover a page to rotate or delete it.</p>
-                    
-                    <div id="organizeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 bg-gray-100 p-6 rounded-xl max-h-[650px] overflow-y-auto shadow-inner"></div>
+                <div id="organizeWorkspace" class="hidden mt-5 space-y-5">
+                    <p class="text-xs sm:text-sm text-gray-500 dark:text-neutral-400 text-center">Drag pages using the grip handle to reorder. Tap the buttons to rotate or delete.</p>
 
-                    <div class="flex justify-end gap-4">
-                        <button id="btnOrganizeCancel" class="px-6 py-3 rounded-lg font-semibold text-gray-600 bg-gray-200 hover:bg-gray-300 transition">
-                            Cancel
-                        </button>
-                        <button id="btnOrganizeAction" class="px-8 bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition flex justify-center items-center gap-2">
-                            <i data-lucide="save"></i> Save Organized PDF
-                        </button>
+                    <div id="organizeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5 bg-gray-100 dark:bg-neutral-800 p-3 sm:p-6 rounded-xl max-h-[60vh] lg:max-h-[650px] overflow-y-auto shadow-inner"></div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div class="w-full sm:max-w-sm">
+                            <label for="organizeOutputName" class="block text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-1.5">Output filename</label>
+                            <div class="relative">
+                                <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="organizeOutputName" placeholder="Organized_Document.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3 w-full sm:w-auto">
+                            <button type="button" id="btnOrganizeCancel" class="flex-1 sm:flex-none px-5 py-3 rounded-lg font-semibold text-gray-700 dark:text-neutral-200 bg-gray-200 dark:bg-neutral-700 hover:bg-gray-300 dark:hover:bg-neutral-600 transition">
+                                Change file
+                            </button>
+                            <button type="button" id="btnOrganizeAction" class="flex-1 sm:flex-none px-6 bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition flex justify-center items-center gap-2">
+                                <i data-lucide="save" class="w-5 h-5"></i> Save PDF
+                            </button>
+                        </div>
                     </div>
+                    <div id="organizeResultBar" class="hidden"></div>
                 </div>
             </div>
         </section>
-        
+
         <section id="view-vault" class="hidden animate-fadeIn">
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 max-w-4xl mx-auto">
-                <div class="flex items-center gap-3 mb-8">
-                    <i data-lucide="shield-check" class="text-rose-600 w-7 h-7"></i>
-                    <h2 class="text-2xl font-bold">PDF Vault</h2>
+            <div class="bg-white dark:bg-neutral-900 p-5 sm:p-8 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 max-w-4xl mx-auto">
+                <button type="button" data-view="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 mb-4 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> All tools
+                </button>
+                <div class="flex items-center gap-3 mb-6">
+                    <i data-lucide="shield-check" class="text-rose-600 dark:text-rose-400 w-7 h-7 shrink-0"></i>
+                    <h2 class="text-xl sm:text-2xl font-bold">PDF Vault</h2>
                 </div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div id="lockCard" class="p-6 bg-rose-50 rounded-xl border border-rose-100 transition-all">
-                        <h3 class="text-lg font-bold text-rose-900 mb-2 flex items-center gap-2">
-                            <i data-lucide="lock" class="w-5 h-5"></i> Lock a PDF
-                        </h3>
-                        <p class="text-sm text-rose-700 mb-6">Add a password to protect the file.</p>
-                        
-                        <div class="mb-4">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
+                    <form id="lockCard" class="p-5 sm:p-6 bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-100 dark:border-rose-900/70 transition-all space-y-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-rose-900 dark:text-rose-200 mb-1 flex items-center gap-2">
+                                <i data-lucide="lock" class="w-5 h-5"></i> Lock a PDF
+                            </h3>
+                            <p class="text-sm text-rose-700 dark:text-rose-300/80">Add AES-256 password protection.</p>
+                        </div>
+
+                        <div>
                             <input type="file" id="lockInput" accept="application/pdf" class="hidden">
                             <div class="flex items-center gap-3 flex-wrap">
-                                <button type="button" data-file-trigger="lockInput" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-rose-200 bg-rose-100 text-sm font-semibold text-rose-700 hover:bg-rose-200 transition cursor-pointer">
+                                <button type="button" data-file-trigger="lockInput" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-rose-200 dark:border-rose-800 bg-rose-100 dark:bg-rose-900/50 text-sm font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-200 dark:hover:bg-rose-900 transition cursor-pointer">
                                     <i data-lucide="file-up" class="w-4 h-4"></i> Choose file
                                 </button>
-                                <span id="lockInputLabel" class="text-sm text-rose-700 truncate">No file selected</span>
+                                <span id="lockInputLabel" class="text-sm text-rose-700 dark:text-rose-300 truncate max-w-[180px]">No file selected</span>
                             </div>
                         </div>
-                        
-                        <input type="password" id="lockPassword" placeholder="Enter a strong password" class="w-full p-3 border border-rose-200 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none mb-4">
-                        
-                        <button id="btnLockAction" class="w-full bg-rose-600 text-white py-3 rounded-lg font-semibold hover:bg-rose-700 transition flex justify-center items-center gap-2">
-                            <i data-lucide="shield"></i> Lock and Download
-                        </button>
-                    </div>
 
-                    <div id="unlockCard" class="p-6 bg-emerald-50 rounded-xl border border-emerald-100 transition-all">
-                        <h3 class="text-lg font-bold text-emerald-900 mb-2 flex items-center gap-2">
-                            <i data-lucide="unlock" class="w-5 h-5"></i> Unlock a PDF
-                        </h3>
-                        <p class="text-sm text-emerald-700 mb-6">Remove the password from a document permanently.</p>
-                        
-                        <div class="mb-4">
+                        <div class="space-y-3">
+                            <div class="relative">
+                                <input type="password" id="lockPassword" autocomplete="new-password" placeholder="Enter a strong password" class="w-full p-3 pr-11 border border-rose-200 dark:border-rose-800 bg-white dark:bg-neutral-900 text-gray-800 dark:text-neutral-100 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none text-sm">
+                                <button type="button" data-toggle-password="lockPassword" class="p-2 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 absolute right-1.5 top-1/2 -translate-y-1/2 rounded" aria-label="Show password">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="relative">
+                                <input type="password" id="lockPasswordConfirm" autocomplete="new-password" placeholder="Confirm password" class="w-full p-3 pr-11 border border-rose-200 dark:border-rose-800 bg-white dark:bg-neutral-900 text-gray-800 dark:text-neutral-100 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none text-sm">
+                                <button type="button" data-toggle-password="lockPasswordConfirm" class="p-2 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 absolute right-1.5 top-1/2 -translate-y-1/2 rounded" aria-label="Show password">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="relative">
+                                <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="lockOutputName" placeholder="Locked_Document.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-rose-200 dark:border-rose-800 bg-white dark:bg-neutral-900 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-rose-500 outline-none">
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnLockAction" class="w-full bg-rose-600 text-white py-3 rounded-lg font-semibold hover:bg-rose-700 transition flex justify-center items-center gap-2">
+                            <i data-lucide="shield" class="w-5 h-5"></i> Lock and Download
+                        </button>
+                        <div id="lockResultBar" class="hidden"></div>
+                    </form>
+
+                    <form id="unlockCard" class="p-5 sm:p-6 bg-emerald-50 dark:bg-emerald-950/30 rounded-xl border border-emerald-100 dark:border-emerald-900/70 transition-all space-y-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-emerald-900 dark:text-emerald-200 mb-1 flex items-center gap-2">
+                                <i data-lucide="unlock" class="w-5 h-5"></i> Unlock a PDF
+                            </h3>
+                            <p class="text-sm text-emerald-700 dark:text-emerald-300/80">Remove the password permanently.</p>
+                        </div>
+
+                        <div>
                             <input type="file" id="unlockInput" accept="application/pdf" class="hidden">
                             <div class="flex items-center gap-3 flex-wrap">
-                                <button type="button" data-file-trigger="unlockInput" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-emerald-200 bg-emerald-100 text-sm font-semibold text-emerald-700 hover:bg-emerald-200 transition cursor-pointer">
+                                <button type="button" data-file-trigger="unlockInput" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-100 dark:bg-emerald-900/50 text-sm font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-emerald-200 dark:hover:bg-emerald-900 transition cursor-pointer">
                                     <i data-lucide="file-up" class="w-4 h-4"></i> Choose file
                                 </button>
-                                <span id="unlockInputLabel" class="text-sm text-emerald-700 truncate">No file selected</span>
+                                <span id="unlockInputLabel" class="text-sm text-emerald-700 dark:text-emerald-300 truncate max-w-[180px]">No file selected</span>
                             </div>
                         </div>
-                        
-                        <input type="password" id="unlockPassword" placeholder="Current document password" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none mb-4">
-                        
-                        <button id="btnUnlockAction" class="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition flex justify-center items-center gap-2">
-                            <i data-lucide="key"></i> Remove password
+
+                        <div class="space-y-3">
+                            <div class="relative">
+                                <input type="password" id="unlockPassword" autocomplete="current-password" placeholder="Current document password" class="w-full p-3 pr-11 border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-neutral-900 text-gray-800 dark:text-neutral-100 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
+                                <button type="button" data-toggle-password="unlockPassword" class="p-2 text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 absolute right-1.5 top-1/2 -translate-y-1/2 rounded" aria-label="Show password">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="relative">
+                                <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="unlockOutputName" placeholder="Unlocked_Document.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-neutral-900 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnUnlockAction" class="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition flex justify-center items-center gap-2">
+                            <i data-lucide="key" class="w-5 h-5"></i> Remove password
                         </button>
-                    </div>
+                        <div id="unlockResultBar" class="hidden"></div>
+                    </form>
                 </div>
             </div>
         </section>
 
         <section id="view-ocr" class="hidden animate-fadeIn">
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 max-w-3xl mx-auto">
-                <div class="flex items-center gap-3 mb-6">
-                    <i data-lucide="scan-text" class="text-teal-600 w-7 h-7"></i>
-                    <h2 class="text-2xl font-bold">OCR a Scanned PDF</h2>
+            <div class="bg-white dark:bg-neutral-900 p-5 sm:p-8 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 max-w-3xl mx-auto">
+                <button type="button" data-view="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-teal-600 dark:hover:text-teal-400 mb-4 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> All tools
+                </button>
+                <div class="flex items-center gap-3 mb-5">
+                    <i data-lucide="scan-text" class="text-teal-600 dark:text-teal-400 w-7 h-7 shrink-0"></i>
+                    <h2 class="text-xl sm:text-2xl font-bold">OCR a Scanned PDF</h2>
                 </div>
 
-                <div id="ocrUploadZone" data-file-trigger="ocrInput" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50 cursor-pointer hover:border-teal-400 transition-colors flex flex-col items-center justify-center">
-                    <i data-lucide="file-search" class="text-gray-400 w-10 h-10 mb-2"></i>
+                <div id="ocrUploadZone" data-file-trigger="ocrInput" class="border-2 border-dashed border-gray-300 dark:border-neutral-700 rounded-lg p-6 sm:p-8 text-center bg-gray-50 dark:bg-neutral-800/50 cursor-pointer hover:border-teal-400 dark:hover:border-teal-500 transition-colors flex flex-col items-center justify-center">
+                    <i data-lucide="file-search" class="text-gray-400 dark:text-neutral-500 w-9 h-9 sm:w-10 sm:h-10 mb-2"></i>
                     <input type="file" id="ocrInput" accept="application/pdf" class="hidden">
-                    <span class="text-teal-600 font-semibold">Choose or drop a scanned PDF</span>
-                    <span class="text-xs text-gray-500 mt-1">Pages that already contain text are skipped automatically.</span>
+                    <span class="text-teal-600 dark:text-teal-400 font-semibold text-sm sm:text-base">Choose or drop a scanned PDF</span>
+                    <span class="text-xs text-gray-500 dark:text-neutral-400 mt-1">Pages that already contain text are skipped automatically.</span>
                 </div>
 
-                <div id="ocrControls" class="hidden mt-6 space-y-6">
-                    <div class="p-4 bg-teal-50 rounded-lg border border-teal-100 flex justify-between items-center gap-3">
+                <div id="ocrControls" class="hidden mt-5 space-y-5">
+                    <div class="p-4 bg-teal-50 dark:bg-teal-950/50 rounded-lg border border-teal-100 dark:border-teal-900 flex justify-between items-center gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <i data-lucide="file-text" class="text-teal-600 shrink-0"></i>
-                            <p id="ocrFileInfo" class="font-medium text-teal-800 truncate"></p>
+                            <i data-lucide="file-text" class="text-teal-600 dark:text-teal-400 shrink-0"></i>
+                            <p id="ocrFileInfo" class="font-medium text-sm text-teal-800 dark:text-teal-200 truncate"></p>
                         </div>
                         <div class="flex items-center gap-3 shrink-0">
-                            <span id="ocrOriginalSize" class="font-bold text-teal-700 bg-white px-3 py-1 rounded shadow-sm border border-teal-200 text-sm"></span>
-                            <button type="button" id="btnOcrReset" class="text-sm text-teal-700 hover:text-teal-900 font-semibold underline">Change</button>
+                            <span id="ocrOriginalSize" class="font-bold text-teal-700 dark:text-teal-300 bg-white dark:bg-neutral-900 px-3 py-1 rounded shadow-sm border border-teal-200 dark:border-teal-800 text-xs sm:text-sm"></span>
+                            <button type="button" id="btnOcrReset" class="text-sm text-teal-700 dark:text-teal-400 hover:underline font-semibold">Change</button>
                         </div>
                     </div>
 
-                    <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 space-y-4">
+                    <div class="bg-gray-50 dark:bg-neutral-800/60 p-4 sm:p-5 rounded-lg border border-gray-200 dark:border-neutral-700 space-y-4">
                         <div>
-                            <p class="block text-sm font-semibold mb-2 text-gray-700">Languages:</p>
-                            <div id="ocrLanguages" class="flex flex-wrap gap-3"></div>
+                            <p class="block text-sm font-semibold mb-2 text-gray-700 dark:text-neutral-300">Languages:</p>
+                            <div id="ocrLanguages" class="flex flex-wrap gap-2.5"></div>
                         </div>
 
-                        <div class="pt-3 border-t border-gray-200 space-y-2">
-                            <p class="block text-sm font-semibold text-gray-700">Preprocessing options:</p>
-                            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                        <div class="pt-3 border-t border-gray-200 dark:border-neutral-700 space-y-2.5">
+                            <p class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">Preprocessing options:</p>
+                            <label class="flex items-center gap-2.5 text-sm text-gray-700 dark:text-neutral-300 cursor-pointer">
                                 <input type="checkbox" id="ocrDeskew" class="rounded accent-teal-600 w-4 h-4" checked>
-                                <span>Straighten skewed pages (<code class="text-xs bg-gray-200 px-1 rounded">--deskew</code>)</span>
+                                <span>Straighten skewed pages (<code class="text-xs bg-gray-200 dark:bg-neutral-700 px-1 rounded">--deskew</code>)</span>
                             </label>
-                            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                            <label class="flex items-center gap-2.5 text-sm text-gray-700 dark:text-neutral-300 cursor-pointer">
                                 <input type="checkbox" id="ocrRotatePages" class="rounded accent-teal-600 w-4 h-4" checked>
-                                <span>Auto-rotate pages (<code class="text-xs bg-gray-200 px-1 rounded">--rotate-pages</code>)</span>
+                                <span>Auto-rotate pages (<code class="text-xs bg-gray-200 dark:bg-neutral-700 px-1 rounded">--rotate-pages</code>)</span>
                             </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="ocrOutputName" class="block text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-1.5">Output filename</label>
+                        <div class="relative">
+                            <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="ocrOutputName" placeholder="OCR_Document.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-teal-500 outline-none">
                         </div>
                     </div>
 
                     <button id="btnOcrAction" class="w-full bg-teal-600 text-white py-3 rounded-lg font-semibold hover:bg-teal-700 transition flex justify-center items-center gap-2">
-                        <i data-lucide="scan-text"></i> Run OCR
+                        <i data-lucide="scan-text" class="w-5 h-5"></i> Run OCR
                     </button>
                 </div>
 
-                <div id="ocrProgress" class="hidden mt-6 space-y-4">
-                    <div class="p-6 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center text-center gap-3">
-                        <div id="ocrStatusIcon" class="text-teal-600">
+                <div id="ocrProgress" class="hidden mt-5 space-y-4">
+                    <div class="p-6 bg-gray-50 dark:bg-neutral-800/60 rounded-lg border border-gray-200 dark:border-neutral-700 flex flex-col items-center text-center gap-3">
+                        <div id="ocrStatusIcon" class="text-teal-600 dark:text-teal-400">
                             <i data-lucide="loader-2" class="w-8 h-8 animate-spin"></i>
                         </div>
-                        <p id="ocrStatusText" class="font-semibold text-gray-800">Preparing OCR job...</p>
-                        <p id="ocrElapsed" class="text-sm text-gray-500"></p>
+                        <p id="ocrStatusText" class="font-semibold text-gray-800 dark:text-neutral-100">Preparing OCR job...</p>
+                        <p id="ocrElapsed" class="text-sm text-gray-500 dark:text-neutral-400"></p>
                         <div id="ocrFeedback" class="hidden text-sm rounded-lg px-4 py-2 w-full"></div>
                     </div>
 
                     <div class="flex justify-center gap-3">
-                        <button type="button" id="btnOcrCancel" class="px-6 py-2.5 rounded-lg font-semibold text-rose-700 bg-rose-100 hover:bg-rose-200 transition flex items-center gap-2">
+                        <button type="button" id="btnOcrCancel" class="px-6 py-2.5 rounded-lg font-semibold text-rose-700 dark:text-rose-200 bg-rose-100 dark:bg-rose-900/50 hover:bg-rose-200 dark:hover:bg-rose-900 transition flex items-center gap-2">
                             <i data-lucide="x" class="w-4 h-4"></i> Cancel
                         </button>
                         <button type="button" id="btnOcrNew" class="hidden px-6 py-2.5 rounded-lg font-semibold text-white bg-teal-600 hover:bg-teal-700 transition flex items-center gap-2">
                             <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Process another PDF
                         </button>
                     </div>
+                    <div id="ocrResultBar" class="hidden"></div>
                 </div>
             </div>
         </section>
 
     </main>
+
+    <div id="smartDropOverlay" class="fixed inset-0 z-50 hidden pointer-events-none flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
+        <div class="w-full max-w-md p-10 rounded-2xl border-2 border-dashed border-blue-400 bg-white/95 dark:bg-neutral-900/95 shadow-2xl text-center">
+            <div class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <i data-lucide="upload" class="w-7 h-7"></i>
+            </div>
+            <p class="text-lg font-bold text-gray-900 dark:text-white">Drop files anywhere</p>
+            <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1">PDF(s) or images (JPG, PNG) — we'll route them automatically.</p>
+        </div>
+    </div>
+
+    <div id="smartDropModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="smartDropTitle">
+        <div id="smartDropBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-md bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl p-5 sm:p-6 animate-fadeIn">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="min-w-0">
+                    <h3 id="smartDropTitle" class="text-lg font-bold text-gray-900 dark:text-white truncate">Choose an action</h3>
+                    <p id="smartDropSubtitle" class="text-sm text-gray-500 dark:text-neutral-400 truncate mt-0.5"></p>
+                </div>
+                <button type="button" id="btnSmartDropClose" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-neutral-800 transition shrink-0" aria-label="Close">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="smartDropActions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+    </div>
+
+    <div id="commandPaletteModal" class="fixed inset-0 z-50 hidden flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div id="commandPaletteBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-lg bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl shadow-2xl overflow-hidden animate-fadeIn">
+            <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-100 dark:border-neutral-800">
+                <i data-lucide="search" class="w-5 h-5 text-gray-400 dark:text-neutral-500 shrink-0"></i>
+                <input type="text" id="commandPaletteInput" placeholder="Jump to a tool or command..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-neutral-500 outline-none">
+                <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-gray-400 dark:text-neutral-500 bg-gray-100 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded shrink-0">Esc</kbd>
+            </div>
+            <ul id="commandPaletteList" class="max-h-72 overflow-y-auto p-2 space-y-1"></ul>
+            <div class="px-4 py-2 border-t border-gray-100 dark:border-neutral-800 bg-gray-50/70 dark:bg-neutral-950/60 flex items-center justify-between text-[11px] text-gray-500 dark:text-neutral-400">
+                <span class="inline-flex items-center gap-1.5"><kbd class="px-1 py-0.5 rounded bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 font-semibold">↑↓</kbd> Navigate</span>
+                <span class="inline-flex items-center gap-1.5"><kbd class="px-1 py-0.5 rounded bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 font-semibold">↵</kbd> Open</span>
+                <span class="inline-flex items-center gap-1.5"><kbd class="px-1 py-0.5 rounded bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 font-semibold">Esc</kbd> Close</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="pageLightbox" class="fixed inset-0 z-50 hidden flex flex-col" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+        <div id="lightboxBackdrop" class="absolute inset-0 bg-black/90 backdrop-blur-sm"></div>
+        <div class="relative z-10 flex items-center justify-between px-4 sm:px-6 py-3 text-white">
+            <p id="lightboxTitle" class="font-semibold text-sm sm:text-base truncate"></p>
+            <button type="button" id="btnLightboxClose" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition shrink-0" aria-label="Close preview">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-8 overflow-auto">
+            <button type="button" id="btnLightboxPrev" class="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-white/10 hover:bg-white/25 text-white transition disabled:opacity-30 disabled:cursor-not-allowed z-20" aria-label="Previous page">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <div class="relative flex items-center justify-center max-w-full max-h-full">
+                <div id="lightboxLoading" class="hidden absolute inset-0 flex items-center justify-center">
+                    <i data-lucide="loader-2" class="w-8 h-8 text-white animate-spin"></i>
+                </div>
+                <canvas id="lightboxCanvas" class="max-w-full max-h-[82vh] w-auto h-auto rounded-md shadow-2xl bg-white"></canvas>
+            </div>
+            <button type="button" id="btnLightboxNext" class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-white/10 hover:bg-white/25 text-white transition disabled:opacity-30 disabled:cursor-not-allowed z-20" aria-label="Next page">
+                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script type="module" src="/js/main.js"></script>
 </body>

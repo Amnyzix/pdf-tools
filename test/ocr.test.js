@@ -95,6 +95,27 @@ test('detectCapabilities returns enabled:true with sorted languages without osd'
     assert.deepEqual(caps, { ocr: { enabled: true, languages: ['eng', 'fra'] } });
 });
 
+test('GET / injects ocr-enabled class server-side only when OCR is enabled', async () => {
+    const disabledSrv = await startTestServer({
+        getCapabilities: async () => ({ ocr: { enabled: false, languages: [] } })
+    });
+    const enabledSrv = await startTestServer({
+        getCapabilities: async () => ({ ocr: { enabled: true, languages: ['eng', 'fra'] } })
+    });
+
+    try {
+        const disabledHtml = await (await fetch(`${disabledSrv.baseUrl}/`)).text();
+        assert.match(disabledHtml, /<html lang="en">/);
+        assert.doesNotMatch(disabledHtml, /class="ocr-enabled"/);
+
+        const enabledHtml = await (await fetch(`${enabledSrv.baseUrl}/`)).text();
+        assert.match(enabledHtml, /<html lang="en" class="ocr-enabled">/);
+    } finally {
+        await disabledSrv.close();
+        await enabledSrv.close();
+    }
+});
+
 test('Default server without ocrmypdf exposes ocr disabled and returns 503 on POST /api/ocr', async () => {
     const srv = await startTestServer();
     try {
