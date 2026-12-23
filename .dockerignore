@@ -3,13 +3,6 @@ npm-debug.log
 .git
 .gitignore
 README.md
-doc
 test
-public/app.js
-public/vendor
-public/css/tailwind.css
-doc
-test
-public/app.js
 public/vendor
 public/css/tailwind.css

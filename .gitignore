@@ -1,12 +1,6 @@
 node_modules/
-
-doc/
-
 .vscode/
-
-DS_Store\
-
-.log
-
+.DS_Store
+*.log
 public/vendor/
 public/css/tailwind.css

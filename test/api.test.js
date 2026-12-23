@@ -103,6 +103,9 @@ test('GET / has no external CDN references and serves all local assets', async (
         const buf = await assetRes.arrayBuffer();
         assert.ok(buf.byteLength > 0, `Asset is empty: ${asset}`);
     }
+
+    const legacyRes = await fetch(`${baseUrl}/app.js`);
+    assert.equal(legacyRes.status, 404, 'Legacy public/app.js should no longer be served');
 });
 
 test('POST /api/compress succeeds with valid PDF and cleans temp files', async () => {
