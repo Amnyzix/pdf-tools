@@ -1,5 +1,5 @@
 export function initDragAndDrop() {
-    const standardInputs = ['mergeInput', 'splitInput', 'compressInput', 'imgInput', 'organizeInput'];
+    const standardInputs = ['mergeInput', 'splitInput', 'compressInput', 'imgInput', 'organizeInput', 'ocrInput'];
 
     standardInputs.forEach((inputId) => {
         const input = document.getElementById(inputId);

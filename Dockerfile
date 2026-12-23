@@ -14,11 +14,23 @@ RUN npm run build
 
 FROM node:20-slim
 
-RUN apt-get update && apt-get install -y \
-    ghostscript \
-    qpdf \
-    --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/*
+ARG ENABLE_OCR=false
+ARG OCR_LANGS="fra eng"
+
+RUN set -eu; \
+    apt-get update; \
+    PACKAGES="ghostscript qpdf"; \
+    if [ "$ENABLE_OCR" = "true" ]; then \
+        PACKAGES="$PACKAGES ocrmypdf tesseract-ocr tesseract-ocr-osd"; \
+        for lang in $OCR_LANGS; do \
+            PACKAGES="$PACKAGES tesseract-ocr-$lang"; \
+        done; \
+    fi; \
+    apt-get install -y --no-install-recommends $PACKAGES; \
+    rm -rf /var/lib/apt/lists/*
+
+ENV HOME=/tmp \
+    XDG_CACHE_HOME=/tmp/.cache
 
 WORKDIR /app
 

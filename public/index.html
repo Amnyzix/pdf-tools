@@ -24,6 +24,7 @@
             <button data-view="organize" class="text-gray-600 hover:text-blue-600 font-medium">Organize</button>
             <button data-view="compress" class="text-gray-600 hover:text-blue-600 font-medium">Compress</button>
             <button data-view="vault" class="text-gray-600 hover:text-blue-600 font-medium">Secure</button>
+            <button data-view="ocr" data-ocr-only class="hidden text-gray-600 hover:text-teal-600 font-medium">OCR</button>
         </div>
     </nav>
 
@@ -76,6 +77,14 @@
                 </div>
                 <h2 class="text-xl font-bold group-hover:text-rose-600 transition-colors">Vault (Security)</h2>
                 <p class="text-gray-500 mt-2">Add or remove a password from your PDF documents.</p>
+            </div>
+
+            <div data-view="ocr" data-ocr-only class="hidden bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-teal-500 hover:shadow-md cursor-pointer transition-all group">
+                <div class="mb-4 text-teal-600 bg-teal-50 w-14 h-14 flex items-center justify-center rounded-lg group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                    <i data-lucide="scan-text" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-xl font-bold group-hover:text-teal-600 transition-colors">OCR PDF</h2>
+                <p class="text-gray-500 mt-2">Make scanned PDFs searchable with text recognition.</p>
             </div>
         </section>
 
@@ -283,6 +292,78 @@
                         
                         <button id="btnUnlockAction" class="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition flex justify-center items-center gap-2">
                             <i data-lucide="key"></i> Remove password
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-ocr" class="hidden animate-fadeIn">
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 max-w-3xl mx-auto">
+                <div class="flex items-center gap-3 mb-6">
+                    <i data-lucide="scan-text" class="text-teal-600 w-7 h-7"></i>
+                    <h2 class="text-2xl font-bold">OCR a Scanned PDF</h2>
+                </div>
+
+                <div id="ocrUploadZone" data-file-trigger="ocrInput" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50 cursor-pointer hover:border-teal-400 transition-colors flex flex-col items-center justify-center">
+                    <i data-lucide="file-search" class="text-gray-400 w-10 h-10 mb-2"></i>
+                    <input type="file" id="ocrInput" accept="application/pdf" class="hidden">
+                    <span class="text-teal-600 font-semibold">Choose or drop a scanned PDF</span>
+                    <span class="text-xs text-gray-500 mt-1">Pages that already contain text are skipped automatically.</span>
+                </div>
+
+                <div id="ocrControls" class="hidden mt-6 space-y-6">
+                    <div class="p-4 bg-teal-50 rounded-lg border border-teal-100 flex justify-between items-center gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <i data-lucide="file-text" class="text-teal-600 shrink-0"></i>
+                            <p id="ocrFileInfo" class="font-medium text-teal-800 truncate"></p>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span id="ocrOriginalSize" class="font-bold text-teal-700 bg-white px-3 py-1 rounded shadow-sm border border-teal-200 text-sm"></span>
+                            <button type="button" id="btnOcrReset" class="text-sm text-teal-700 hover:text-teal-900 font-semibold underline">Change</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 space-y-4">
+                        <div>
+                            <p class="block text-sm font-semibold mb-2 text-gray-700">Languages:</p>
+                            <div id="ocrLanguages" class="flex flex-wrap gap-3"></div>
+                        </div>
+
+                        <div class="pt-3 border-t border-gray-200 space-y-2">
+                            <p class="block text-sm font-semibold text-gray-700">Preprocessing options:</p>
+                            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                <input type="checkbox" id="ocrDeskew" class="rounded accent-teal-600 w-4 h-4" checked>
+                                <span>Straighten skewed pages (<code class="text-xs bg-gray-200 px-1 rounded">--deskew</code>)</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                <input type="checkbox" id="ocrRotatePages" class="rounded accent-teal-600 w-4 h-4" checked>
+                                <span>Auto-rotate pages (<code class="text-xs bg-gray-200 px-1 rounded">--rotate-pages</code>)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button id="btnOcrAction" class="w-full bg-teal-600 text-white py-3 rounded-lg font-semibold hover:bg-teal-700 transition flex justify-center items-center gap-2">
+                        <i data-lucide="scan-text"></i> Run OCR
+                    </button>
+                </div>
+
+                <div id="ocrProgress" class="hidden mt-6 space-y-4">
+                    <div class="p-6 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center text-center gap-3">
+                        <div id="ocrStatusIcon" class="text-teal-600">
+                            <i data-lucide="loader-2" class="w-8 h-8 animate-spin"></i>
+                        </div>
+                        <p id="ocrStatusText" class="font-semibold text-gray-800">Preparing OCR job...</p>
+                        <p id="ocrElapsed" class="text-sm text-gray-500"></p>
+                        <div id="ocrFeedback" class="hidden text-sm rounded-lg px-4 py-2 w-full"></div>
+                    </div>
+
+                    <div class="flex justify-center gap-3">
+                        <button type="button" id="btnOcrCancel" class="px-6 py-2.5 rounded-lg font-semibold text-rose-700 bg-rose-100 hover:bg-rose-200 transition flex items-center gap-2">
+                            <i data-lucide="x" class="w-4 h-4"></i> Cancel
+                        </button>
+                        <button type="button" id="btnOcrNew" class="hidden px-6 py-2.5 rounded-lg font-semibold text-white bg-teal-600 hover:bg-teal-700 transition flex items-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Process another PDF
                         </button>
                     </div>
                 </div>

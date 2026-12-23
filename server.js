@@ -2,7 +2,8 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const { PORT, MAX_FILE_SIZE_MB } = require('./src/config');
-const pdfRoutes = require('./src/routes/pdfRoutes');
+const createPdfRoutes = require('./src/routes/pdfRoutes');
+const { defaultJobManager } = require('./src/controllers/ocrController');
 const {
     cleanupFiles,
     purgeStaleTempFiles,
@@ -21,7 +22,7 @@ const CSP_POLICY = [
     "frame-ancestors 'none'"
 ].join('; ');
 
-function createApp() {
+function createApp({ ocrController } = {}) {
     const app = express();
     app.disable('x-powered-by');
 
@@ -41,7 +42,7 @@ function createApp() {
     });
 
     app.use(express.static(path.join(__dirname, 'public')));
-    app.use('/api', pdfRoutes);
+    app.use('/api', createPdfRoutes(ocrController ? { ocrController } : undefined));
 
     app.use(async (err, req, res, next) => {
         if (req.file && req.file.path) {
@@ -87,6 +88,7 @@ if (require.main === module) {
         clearInterval(sweepInterval);
 
         server.close(async () => {
+            await defaultJobManager.shutdown();
             await purgeStaleTempFiles(0);
             process.exit(0);
         });

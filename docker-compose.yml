@@ -14,12 +14,30 @@ services:
     environment:
       - MAX_FILE_SIZE_MB=100
       - CLI_TIMEOUT_MS=120000
+
+  pdf-suite-ocr:
+    profiles: ["ocr"]
+    build:
+      context: .
+      args:
+        ENABLE_OCR: "true"
+        OCR_LANGS: "fra eng"
+    container_name: pdf-local-suite-ocr
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
     read_only: true
     security_opt:
       - no-new-privileges:true
     tmpfs:
-      - /tmp:size=256M,mode=1777
-    mem_limit: 512m
+      - /tmp:size=512M,mode=1777
+    mem_limit: 1536m
     environment:
       - MAX_FILE_SIZE_MB=100
       - CLI_TIMEOUT_MS=120000
+      - OCR_TIMEOUT_MS=600000
+      - OCR_JOBS=2
+      # Optional: mount custom Tesseract language data (e.g. deu.traineddata)
+      # - TESSDATA_PREFIX=/tessdata
+    # volumes:
+    #   - ./tessdata:/tessdata:ro

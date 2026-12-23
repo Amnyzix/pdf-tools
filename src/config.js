@@ -17,6 +17,10 @@ const TMP_DIR = process.env.TMP_DIR || path.join(os.tmpdir(), 'pdf-local-suite')
 const TMP_SWEEP_INTERVAL_MS = parsePositiveInt(process.env.TMP_SWEEP_INTERVAL_MS, 10 * 60 * 1000);
 const TMP_MAX_AGE_MS = parsePositiveInt(process.env.TMP_MAX_AGE_MS, 15 * 60 * 1000);
 const CLI_MAX_BUFFER_BYTES = 1024 * 1024;
+const OCR_TIMEOUT_MS = parsePositiveInt(process.env.OCR_TIMEOUT_MS, 10 * 60 * 1000);
+const OCR_JOBS = parsePositiveInt(process.env.OCR_JOBS, 2);
+const OCR_RESULT_TTL_MS = parsePositiveInt(process.env.OCR_RESULT_TTL_MS, 10 * 60 * 1000);
+const OCR_MAX_QUEUE = parsePositiveInt(process.env.OCR_MAX_QUEUE, 10);
 
 module.exports = {
     PORT,
@@ -26,5 +30,9 @@ module.exports = {
     TMP_DIR,
     TMP_SWEEP_INTERVAL_MS,
     TMP_MAX_AGE_MS,
-    CLI_MAX_BUFFER_BYTES
+    CLI_MAX_BUFFER_BYTES,
+    OCR_TIMEOUT_MS,
+    OCR_JOBS,
+    OCR_RESULT_TTL_MS,
+    OCR_MAX_QUEUE
 };

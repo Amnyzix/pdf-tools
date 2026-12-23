@@ -16,6 +16,7 @@ The application combines client-side browser manipulation (for speed and zero se
 | **Organize PDF** | 100% Client (Browser) | `PDF.js`, `pdf-lib`, `SortableJS` | Visually reorder pages, rotate pages in 90-degree increments, or delete unwanted pages. |
 | **Compress PDF** | Server (`POST /api/compress`) | `Ghostscript` (`gs`) | Reduce PDF file size with three quality presets (Low/Screen, Medium/eBook, High/Printer). |
 | **PDF Vault** | Server (`POST /api/encrypt`, `/decrypt`) | `QPDF` (`qpdf`) | Lock PDF files with AES 256-bit password encryption or permanently remove an existing password. |
+| **OCR PDF** *(optional)* | Server (`POST /api/ocr`) | `OCRmyPDF`, `Tesseract` | Async text recognition (`--skip-text`, `--deskew`, `--rotate-pages`) with auto-detection via `/api/capabilities`. Available in the `:ocr` Docker image. |
 
 ### Privacy and Security
 * **Local Execution:** Client-side tools process files entirely in your browser memory. Server-side tools process files inside your local container or host machine.
@@ -56,24 +57,31 @@ docker run -d --name pdf-tools --restart unless-stopped -p 3000:3000 ghcr.io/amn
 
 If you have cloned the repository (or downloaded the included `docker-compose.yml` file), you can manage the application directly with Docker Compose:
 
-* **Start in the background:**
+* **Start the lean image (default) in the background:**
 ```bash
 docker compose up -d
-
 ```
 
+* **Start the OCR-enabled image (`fra` + `eng`):**
+```bash
+docker compose --profile ocr up -d pdf-suite-ocr
+```
+
+* **Custom Tesseract languages:** Copy `.traineddata` files into `./tessdata/`, uncomment `volumes` and `TESSDATA_PREFIX=/tessdata` under `pdf-suite-ocr` in `docker-compose.yml`, and restart the container. The UI automatically lists any installed languages.
+
+* **Or run the pre-built OCR image directly:**
+```bash
+docker run -d --name pdf-tools-ocr --restart unless-stopped -p 3000:3000 ghcr.io/amnyzix/pdf-tools:ocr
+```
 
 * **Stop the application:**
 ```bash
 docker compose down
-
 ```
-
 
 * **Update to the latest image (if pulling from registry):**
 ```bash
 docker compose pull && docker compose up -d
-
 ```
 
 
@@ -112,6 +120,10 @@ Open `http://localhost:3000` in your browser.
 | `PORT` | `3000` | HTTP port exposed by Express. |
 | `MAX_FILE_SIZE_MB` | `100` | Maximum allowed PDF upload size (in MB) for server-side endpoints. |
 | `CLI_TIMEOUT_MS` | `120000` | Timeout (in ms) for `gs` and `qpdf` subprocesses. |
+| `OCR_TIMEOUT_MS` | `600000` | Timeout (in ms) per `ocrmypdf` job. |
+| `OCR_JOBS` | `2` | Worker count passed to `ocrmypdf --jobs`. |
+| `OCR_RESULT_TTL_MS` | `600000` | Auto-expiry delay (in ms) for undownloaded OCR results. |
+| `OCR_MAX_QUEUE` | `10` | Maximum number of active + queued OCR jobs. |
 
 ---
 
