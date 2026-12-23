@@ -1,7 +1,7 @@
 import { showToast } from './toast.js';
 
 export function initDragAndDrop() {
-    const standardInputs = ['mergeInput', 'splitInput', 'compressInput', 'imgInput', 'organizeInput', 'ocrInput'];
+    const standardInputs = ['scanInput', 'mergeInput', 'splitInput', 'compressInput', 'imgInput', 'organizeInput', 'ocrInput'];
 
     standardInputs.forEach((inputId) => {
         const input = document.getElementById(inputId);
@@ -38,7 +38,8 @@ function isSupportedFile(file, accept) {
     const isImg = allowImg && (
         mime === 'image/jpeg' ||
         mime === 'image/png' ||
-        ((mime === '' || mime === 'application/octet-stream') && /\.(jpe?g|png)$/.test(name))
+        (accept.includes('webp') && mime === 'image/webp') ||
+        ((mime === '' || mime === 'application/octet-stream') && (accept.includes('webp') ? /\.(jpe?g|png|webp)$/ : /\.(jpe?g|png)$/).test(name))
     );
 
     return isPdf || isImg;

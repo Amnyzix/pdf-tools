@@ -10,6 +10,7 @@ import { initImg2Pdf } from './features/img2pdf.js';
 import { initOrganize } from './features/organize.js';
 import { initVault } from './features/vault.js';
 import { initOcr } from './features/ocr.js';
+import { initScan } from './features/scan.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     if (window.pdfjsLib) {
@@ -27,5 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initOrganize();
     initVault();
     initOcr();
+    initScan();
     lucide.createIcons();
 });

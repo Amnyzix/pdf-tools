@@ -13,6 +13,14 @@ function getCommands() {
             action: () => showView('home')
         },
         {
+            id: 'scan',
+            title: 'Scan Document',
+            subtitle: 'Photo to aligned, cropped & enhanced PDF',
+            icon: 'camera',
+            keywords: 'scan numeriser camera photo crop recadrer align document',
+            action: () => showView('scan')
+        },
+        {
             id: 'merge',
             title: 'Merge PDF',
             subtitle: 'Combine multiple PDFs into one',

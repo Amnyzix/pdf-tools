@@ -26,6 +26,7 @@
             </button>
 
             <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1">
+                <button type="button" data-view="scan" data-nav-view="scan" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Scan</button>
                 <button type="button" data-view="merge" data-nav-view="merge" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Merge</button>
                 <button type="button" data-view="split" data-nav-view="split" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Split</button>
                 <button type="button" data-view="img2pdf" data-nav-view="img2pdf" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-neutral-800 font-medium transition">Images</button>
@@ -49,6 +50,7 @@
 
         <nav aria-label="Mobile navigation" class="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2 border-t border-gray-100 dark:border-neutral-800">
             <button type="button" data-view="home" data-nav-view="home" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Home</button>
+            <button type="button" data-view="scan" data-nav-view="scan" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Scan</button>
             <button type="button" data-view="merge" data-nav-view="merge" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Merge</button>
             <button type="button" data-view="split" data-nav-view="split" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Split</button>
             <button type="button" data-view="img2pdf" data-nav-view="img2pdf" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs text-gray-600 dark:text-neutral-300 bg-gray-100/70 dark:bg-neutral-800/70 font-medium transition">Images</button>
@@ -62,6 +64,14 @@
     <main class="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
 
         <section id="view-home" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <div data-view="scan" class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-sky-500 dark:hover:border-sky-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
+                <div class="mb-4 text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                    <i data-lucide="camera" class="w-7 h-7 sm:w-8 sm:h-8"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-bold group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">Scan Document</h2>
+                <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Photograph a document, auto-align, crop &amp; enhance into a crisp PDF.</p>
+            </div>
+
             <div data-view="merge" class="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group flex flex-col">
                 <div class="mb-4 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
                     <i data-lucide="copy-plus" class="w-7 h-7 sm:w-8 sm:h-8"></i>
@@ -116,6 +126,151 @@
                 </div>
                 <h2 class="text-lg sm:text-xl font-bold group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">OCR PDF</h2>
                 <p class="text-sm text-gray-500 dark:text-neutral-400 mt-1.5">Make scanned PDFs searchable with text recognition.</p>
+            </div>
+        </section>
+
+        <section id="view-scan" class="hidden animate-fadeIn">
+            <div class="bg-white dark:bg-neutral-900 p-5 sm:p-8 rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 max-w-4xl mx-auto">
+                <button type="button" data-view="home" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-neutral-400 hover:text-sky-600 dark:hover:text-sky-400 mb-4 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> All tools
+                </button>
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i data-lucide="camera" class="text-sky-600 dark:text-sky-400 w-7 h-7 shrink-0"></i>
+                        <h2 class="text-xl sm:text-2xl font-bold truncate">Scan Document</h2>
+                    </div>
+                    <button type="button" id="btnScanReset" class="hidden text-sm font-semibold text-gray-500 dark:text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 shrink-0 transition">Start over</button>
+                </div>
+
+                <input type="file" id="scanCameraInput" accept="image/*" capture="environment" class="hidden">
+
+                <div id="scanCaptureZone" class="space-y-4">
+                    <button type="button" data-file-trigger="scanCameraInput" class="w-full py-4 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-base shadow-sm flex items-center justify-center gap-2.5 transition">
+                        <i data-lucide="camera" class="w-5 h-5"></i> Take a photo
+                    </button>
+
+                    <div data-file-trigger="scanInput" class="border-2 border-dashed border-gray-300 dark:border-neutral-700 rounded-xl p-6 sm:p-8 text-center bg-gray-50 dark:bg-neutral-800/50 cursor-pointer hover:border-sky-400 dark:hover:border-sky-500 transition-colors flex flex-col items-center justify-center">
+                        <i data-lucide="image-plus" class="text-gray-400 dark:text-neutral-500 w-9 h-9 mb-2"></i>
+                        <input type="file" id="scanInput" multiple accept="image/jpeg,image/png,image/webp" class="hidden">
+                        <span class="text-sky-600 dark:text-sky-400 font-semibold text-sm sm:text-base">Choose photo(s) from gallery or drop here</span>
+                        <span class="text-xs text-gray-500 dark:text-neutral-400 mt-1">Auto-detects corners, flattens perspective &amp; removes shadows.</span>
+                    </div>
+                </div>
+
+                <div id="scanCropPanel" class="hidden space-y-4">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <p class="text-sm font-medium text-gray-700 dark:text-neutral-300 flex items-center gap-2">
+                            <i data-lucide="crop" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+                            <span id="scanCropHint">Drag the 4 corners onto the document edges.</span>
+                        </p>
+                        <span id="scanQueueBadge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300"></span>
+                    </div>
+
+                    <div class="bg-neutral-900 dark:bg-black rounded-xl p-2 sm:p-3 flex items-center justify-center overflow-hidden">
+                        <canvas id="scanCropCanvas" class="max-w-full max-h-[65vh] rounded-lg touch-none cursor-crosshair select-none"></canvas>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 justify-between items-center">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="btnScanAutoDetect" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 transition">
+                                <i data-lucide="wand-2" class="w-4 h-4"></i> Auto-detect
+                            </button>
+                            <button type="button" id="btnScanFullFrame" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 transition">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i> Full frame
+                            </button>
+                            <button type="button" id="btnScanRotateSrc" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 transition">
+                                <i data-lucide="rotate-cw" class="w-4 h-4"></i> Rotate 90°
+                            </button>
+                        </div>
+
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <button type="button" id="btnScanCancelEdit" class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg text-sm font-semibold bg-gray-200 dark:bg-neutral-700 text-gray-700 dark:text-neutral-200 hover:bg-gray-300 dark:hover:bg-neutral-600 transition">
+                                Cancel
+                            </button>
+                            <button type="button" id="btnScanApplyCrop" class="flex-1 sm:flex-none px-5 py-2.5 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white inline-flex items-center justify-center gap-2 transition">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i> Align &amp; Preview
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="scanEnhancePanel" class="hidden space-y-4">
+                    <div class="bg-neutral-100 dark:bg-neutral-800/80 rounded-xl p-3 sm:p-4 flex items-center justify-center overflow-hidden">
+                        <canvas id="scanPreviewCanvas" class="max-w-full max-h-[60vh] w-auto h-auto rounded-md shadow-lg bg-white"></canvas>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-neutral-400 mb-2">Enhancement filter</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <button type="button" data-scan-filter="magic" class="px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border transition">Magic Color</button>
+                            <button type="button" data-scan-filter="bw" class="px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border transition">Black &amp; White</button>
+                            <button type="button" data-scan-filter="grayscale" class="px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border transition">Grayscale</button>
+                            <button type="button" data-scan-filter="original" class="px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border transition">Original</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 justify-between items-center pt-1">
+                        <div class="flex gap-2">
+                            <button type="button" id="btnScanRecrop" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-sm font-semibold bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 transition">
+                                <i data-lucide="crop" class="w-4 h-4"></i> Re-crop
+                            </button>
+                            <button type="button" id="btnScanRotatePreview" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-sm font-semibold bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 transition">
+                                <i data-lucide="rotate-cw" class="w-4 h-4"></i> Rotate 90°
+                            </button>
+                        </div>
+                        <button type="button" id="btnScanConfirmPage" class="w-full sm:w-auto px-6 py-2.5 rounded-lg text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white inline-flex items-center justify-center gap-2 transition">
+                            <i data-lucide="check" class="w-4 h-4"></i> Add page
+                        </button>
+                    </div>
+                </div>
+
+                <div id="scanPagesPanel" class="hidden mt-6 pt-6 border-t border-gray-200 dark:border-neutral-800 space-y-5">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div class="flex items-center gap-2.5">
+                            <h3 class="text-base sm:text-lg font-bold text-gray-800 dark:text-neutral-100">Scanned pages</h3>
+                            <span id="scanPageCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">0</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" data-file-trigger="scanCameraInput" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition">
+                                <i data-lucide="camera" class="w-4 h-4"></i> + Camera
+                            </button>
+                            <button type="button" data-file-trigger="scanInput" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> + Gallery
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="scanPagesList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                        <div>
+                            <p class="block text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-1.5">Page format</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer block">
+                                    <input type="radio" name="scanPageFormat" value="a4" class="sr-only peer" checked>
+                                    <div class="px-3 py-2.5 text-center rounded-lg text-xs sm:text-sm font-semibold border border-gray-300 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800/60 peer-checked:border-sky-600 dark:peer-checked:border-sky-400 peer-checked:bg-sky-50 dark:peer-checked:bg-sky-950/50 peer-checked:text-sky-700 dark:peer-checked:text-sky-300 transition">A4 (Auto-fit)</div>
+                                </label>
+                                <label class="cursor-pointer block">
+                                    <input type="radio" name="scanPageFormat" value="fit" class="sr-only peer">
+                                    <div class="px-3 py-2.5 text-center rounded-lg text-xs sm:text-sm font-semibold border border-gray-300 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800/60 peer-checked:border-sky-600 dark:peer-checked:border-sky-400 peer-checked:bg-sky-50 dark:peer-checked:bg-sky-950/50 peer-checked:text-sky-700 dark:peer-checked:text-sky-300 transition">Crop ratio</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="scanOutputName" class="block text-xs font-semibold text-gray-600 dark:text-neutral-400 mb-1.5">Output filename</label>
+                            <div class="relative">
+                                <i data-lucide="pencil" class="w-4 h-4 text-gray-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="scanOutputName" value="Scanned_Document.pdf" class="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-gray-800 dark:text-neutral-100 focus:ring-2 focus:ring-sky-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btnScanGeneratePdf" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-3 rounded-lg font-semibold transition flex justify-center items-center gap-2">
+                        <i data-lucide="download" class="w-5 h-5"></i> Generate PDF
+                    </button>
+                    <div id="scanResultBar" class="hidden"></div>
+                </div>
             </div>
         </section>
 

@@ -149,6 +149,54 @@ export function initSmartDrop() {
         lucide.createIcons();
     }
 
+    function openImagesModal(imageFiles) {
+        const totalSize = imageFiles.reduce((sum, f) => sum + f.size, 0);
+        titleEl.textContent = imageFiles.length === 1
+            ? '1 image dropped'
+            : `${imageFiles.length} images dropped`;
+        subtitleEl.textContent = imageFiles.length === 1
+            ? `${imageFiles[0].name} · ${formatBytes(totalSize)}`
+            : `Total size: ${formatBytes(totalSize)}`;
+        actionsEl.textContent = '';
+
+        actionsEl.appendChild(createActionButton({
+            label: 'Scan & Align (Crop + Enhance)',
+            icon: 'camera',
+            accentClass: 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400',
+            fullWidth: true,
+            onClick: () => {
+                const scanInput = document.getElementById('scanInput');
+                if (!scanInput) return;
+                const dt = new DataTransfer();
+                imageFiles.forEach((f) => dt.items.add(f));
+                scanInput.files = dt.files;
+                showView('scan');
+                scanInput.dispatchEvent(new Event('change'));
+                showToast(`Opened ${imageFiles.length} image(s) in Scan.`, 'info');
+            }
+        }));
+
+        actionsEl.appendChild(createActionButton({
+            label: 'Images to PDF (Raw)',
+            icon: 'images',
+            accentClass: 'bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400',
+            fullWidth: true,
+            onClick: () => {
+                const imgInput = document.getElementById('imgInput');
+                if (!imgInput) return;
+                const dt = new DataTransfer();
+                imageFiles.forEach((f) => dt.items.add(f));
+                imgInput.files = dt.files;
+                showView('img2pdf');
+                imgInput.dispatchEvent(new Event('change'));
+                showToast(`Added ${imageFiles.length} image(s) to Images to PDF.`, 'info');
+            }
+        }));
+
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+    }
+
     btnClose?.addEventListener('click', closeModal);
     backdrop?.addEventListener('click', closeModal);
     document.addEventListener('keydown', (e) => {
@@ -200,14 +248,7 @@ export function initSmartDrop() {
         }
 
         if (images.length > 0 && pdfs.length === 0) {
-            const imgInput = document.getElementById('imgInput');
-            if (!imgInput) return;
-            const dt = new DataTransfer();
-            images.forEach((f) => dt.items.add(f));
-            imgInput.files = dt.files;
-            showView('img2pdf');
-            imgInput.dispatchEvent(new Event('change'));
-            showToast(`Added ${images.length} image(s) to Images to PDF.`, 'info');
+            openImagesModal(images);
             return;
         }
 

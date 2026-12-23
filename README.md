@@ -10,6 +10,7 @@ The application combines client-side browser manipulation (for speed and zero se
 
 | Feature | Execution | Underlying Tech | Description |
 | :--- | :--- | :--- | :--- |
+| **Scan Document** | 100% Client (Browser) | Canvas, `pdf-lib`, `SortableJS` | Capture a photo on mobile (or pick images), auto-detect edges, apply 4-point perspective crop, remove shadows (`Magic Color` / `B&W` / `Grayscale`), and export an A4 PDF. |
 | **Merge PDF** | 100% Client (Browser) | `pdf-lib`, `SortableJS` | Combine multiple PDF files into a single document with drag-and-drop reordering. |
 | **Split / Extract** | 100% Client (Browser) | `PDF.js`, `pdf-lib` | Preview pages visually and extract specific page ranges or individual pages. |
 | **Images to PDF** | 100% Client (Browser) | `pdf-lib`, `SortableJS` | Convert and order JPG and PNG images into a single PDF document. |
