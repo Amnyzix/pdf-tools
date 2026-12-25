@@ -3,6 +3,7 @@ npm-debug.log
 .git
 .gitignore
 README.md
+assets
 test
 public/vendor
 public/css/tailwind.css

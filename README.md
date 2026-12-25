@@ -1,193 +1,149 @@
 # PDF Local Suite
 
-A private, self-hosted, offline-first PDF utility suite. Designed to run locally on a personal computer or on a home server (such as a Raspberry Pi) so that sensitive documents never leave your local environment.
+A private, self-hosted, offline-first PDF utility suite designed to run locally on a computer or home server (including Raspberry Pi / ARM64) so sensitive documents never leave your network.
+
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
+![Offline-First](https://img.shields.io/badge/Offline--First-Zero%20CDN-0ea5e9)
+![Tests](https://img.shields.io/badge/Tests-19%20Passing-16a34a)
+![License](https://img.shields.io/badge/License-ISC-64748b)
+
+![PDF Local Suite — Light Mode Interface](assets/screenshot-light.png)
 
 ---
 
-## 1. Features
+## Features
 
-The application combines client-side browser manipulation (for speed and zero server load) with a lightweight Node.js backend that bridges system-level CLI tools for advanced operations.
-
-| Feature | Execution | Underlying Tech | Description |
+| Tool | Execution | Tech | Description |
 | :--- | :--- | :--- | :--- |
-| **Scan Document** | 100% Client (Browser) | Canvas, `pdf-lib`, `SortableJS` | Capture a photo on mobile (or pick images), auto-detect edges, apply 4-point perspective crop, remove shadows (`Magic Color` / `B&W` / `Grayscale`), and export an A4 PDF. |
-| **Merge PDF** | 100% Client (Browser) | `pdf-lib`, `SortableJS` | Combine multiple PDF files into a single document with drag-and-drop reordering. |
-| **Split / Extract** | 100% Client (Browser) | `PDF.js`, `pdf-lib` | Preview pages visually and extract specific page ranges or individual pages. |
-| **Images to PDF** | 100% Client (Browser) | `pdf-lib`, `SortableJS` | Convert and order JPG and PNG images into a single PDF document. |
-| **Organize PDF** | 100% Client (Browser) | `PDF.js`, `pdf-lib`, `SortableJS` | Visually reorder pages, rotate pages in 90-degree increments, or delete unwanted pages. |
-| **Compress PDF** | Server (`POST /api/compress`) | `Ghostscript` (`gs`) | Reduce PDF file size with three quality presets (Low/Screen, Medium/eBook, High/Printer). |
-| **PDF Vault** | Server (`POST /api/encrypt`, `/decrypt`) | `QPDF` (`qpdf`) | Lock PDF files with AES 256-bit password encryption or permanently remove an existing password. |
-| **OCR PDF** *(optional)* | Server (`POST /api/ocr`) | `OCRmyPDF`, `Tesseract` | Async text recognition (`--skip-text`, `--deskew`, `--rotate-pages`) with auto-detection via `/api/capabilities`. Available in the `:ocr` Docker image. |
+| **Scan Document** | Client | Canvas, `pdf-lib` | Take a photo or pick images, auto-detect edges, straighten perspective, remove shadows (`Magic Color` / `B&W` / `Grayscale`), and export an A4 PDF. |
+| **Merge PDF** | Client | `pdf-lib`, `SortableJS` | Combine multiple PDFs with drag-and-drop reordering. |
+| **Split / Extract** | Client | `PDF.js`, `pdf-lib` | Preview pages, select visually or by range (`1-3, 5`), and extract into a new PDF. |
+| **Images to PDF** | Client | `pdf-lib`, `SortableJS` | Convert and reorder JPG/PNG images into a PDF. |
+| **Organize PDF** | Client | `PDF.js`, `pdf-lib`, `SortableJS` | Reorder, rotate (90° steps), preview, or delete pages visually. |
+| **Compress PDF** | Server (`POST /api/compress`) | `Ghostscript` | Reduce PDF size with 3 presets (`72`, `150`, `300 dpi`) and display actual savings. |
+| **PDF Vault** | Server (`POST /api/encrypt`, `/decrypt`) | `QPDF` | Add or remove AES-256 password protection. |
+| **OCR PDF** *(optional)* | Server (`POST /api/ocr`) | `OCRmyPDF`, `Tesseract` | Async text recognition (`--skip-text`, `--deskew`, `--rotate-pages`) included in the `:ocr` image. |
 
-### Privacy and Security
-* **Local Execution:** Client-side tools process files entirely in your browser memory. Server-side tools process files inside your local container or host machine.
-* **Zero Data Retention:** Files sent to the local backend for compression or encryption are stored in a dedicated temporary subdirectory (`$TMP_DIR`, defaulting to `os.tmpdir()/pdf-local-suite`) and deleted once the download completes, fails, or times out. A periodic sweep also cleans up any orphaned files, and Docker Compose mounts `/tmp` on `tmpfs` (RAM).
-* **Offline-First Assets:** Tailwind CSS and all frontend libraries (`pdf-lib`, `PDF.js`, `SortableJS`, `Lucide`) are bundled locally at build time with zero external CDN requests.
+### Privacy & Design
+
+* **Client/server split:** Most tools run entirely in the browser; only compression, encryption, and OCR hit the local Node.js backend.
+* **Zero data retention:** Server temp files live in a dedicated `0700` directory (`tmpfs` in RAM with Docker Compose) and are deleted immediately after download, error, or timeout.
+* **Security & offline-first:** Strict CSP (`script-src 'self'`), no external CDNs (all libs and Tailwind CSS bundled at build time), `%PDF-` magic-byte checks, `0600` QPDF job files (no passwords on CLI argv), and non-root `read_only` Docker containers.
+* **Everyday UX:** Responsive mobile-first layout, installable mini-PWA, light/dark mode, Smart Drop anywhere, `Ctrl+K` command palette, page lightbox, and direct tool chaining (e.g., *Scan → OCR → Compress*).
 
 ---
 
-## 2. Quick Start with Docker (Recommended)
+## Quick Start (Docker)
 
-A pre-built multi-architecture Docker image (`linux/amd64` and `linux/arm64` for Raspberry Pi / Apple Silicon) is available on GitHub Container Registry.
+Multi-arch images (`linux/amd64`, `linux/arm64`) are published to GHCR on every push to `main`:
 
-### Option A: Single Command (No Repository Clone Needed)
+* `ghcr.io/amnyzix/pdf-tools:latest` — lean image (~421 MB)
+* `ghcr.io/amnyzix/pdf-tools:ocr` — includes OCRmyPDF + Tesseract `fra` & `eng` (~701 MB)
 
-**1. On-Demand Usage (Run and Close):**
-Run this command anywhere in your terminal to download and start the application:
+### Option A: `docker run`
 
+**Lean image:**
 ```bash
-docker run --rm --name pdf-tools -p 3000:3000 ghcr.io/amnyzix/pdf-tools:latest
-
+docker run -d --name pdf-tools --restart unless-stopped \
+  --read-only --security-opt no-new-privileges:true \
+  --tmpfs /tmp:size=256M,mode=1777 --memory 512m \
+  -p 3000:3000 ghcr.io/amnyzix/pdf-tools:latest
 ```
 
-* Open `http://localhost:3000` in your browser.
-* Press `Ctrl + C` in the terminal (or run `docker stop pdf-tools`) to stop and automatically remove the container.
-
-**2. Permanent Self-Hosting (Background Service):**
-
+**OCR image:**
 ```bash
-docker run -d --name pdf-tools --restart unless-stopped -p 3000:3000 ghcr.io/amnyzix/pdf-tools:latest
-
+docker run -d --name pdf-tools --restart unless-stopped \
+  --read-only --security-opt no-new-privileges:true \
+  --tmpfs /tmp:size=512M,mode=1777 --memory 1536m \
+  -e OCR_JOBS=2 \
+  -p 3000:3000 ghcr.io/amnyzix/pdf-tools:ocr
 ```
 
-* **Stop:** `docker stop pdf-tools`
-* **Start:** `docker start pdf-tools`
-* **Update:** `docker pull ghcr.io/amnyzix/pdf-tools:latest && docker stop pdf-tools && docker rm pdf-tools` (then run the `docker run` command again).
+Open `http://localhost:3000`. *(On low-RAM devices like a Raspberry Pi, set `-e OCR_JOBS=1`.)*
 
-### Option B: Using the Included Docker Compose File
+### Option B: Docker Compose
 
-If you have cloned the repository (or downloaded the included `docker-compose.yml` file), you can manage the application directly with Docker Compose:
-
-* **Start the lean image (default) in the background:**
 ```bash
+# Default lean variant
 docker compose up -d
-```
 
-* **Start the OCR-enabled image (`fra` + `eng`):**
-```bash
+# OCR-enabled variant (fra + eng)
 docker compose --profile ocr up -d pdf-suite-ocr
-```
 
-* **Custom Tesseract languages:** Copy `.traineddata` files into `./tessdata/`, uncomment `volumes` and `TESSDATA_PREFIX=/tessdata` under `pdf-suite-ocr` in `docker-compose.yml`, and restart the container. The UI automatically lists any installed languages.
-
-* **Or run the pre-built OCR image directly:**
-```bash
-docker run -d --name pdf-tools-ocr --restart unless-stopped -p 3000:3000 ghcr.io/amnyzix/pdf-tools:ocr
-```
-
-* **Stop the application:**
-```bash
+# Stop
 docker compose down
 ```
 
-* **Update to the latest image (if pulling from registry):**
-```bash
-docker compose pull && docker compose up -d
-```
-
-
+To add extra Tesseract languages, place `.traineddata` files in `./tessdata/`, uncomment `volumes` and `TESSDATA_PREFIX=/tessdata` under `pdf-suite-ocr` in [docker-compose.yml](docker-compose.yml), and restart.
 
 ---
 
-## 3. Manual Installation (Without Docker)
+## Local Development & Tests
 
-If you want to run or modify the source code directly on your host machine:
-
-### 1. Install System Dependencies
-
-The Compress and Vault tools require `ghostscript` and `qpdf` installed on your operating system (Ubuntu / Debian / WSL / Raspberry Pi OS):
+Install system dependencies (`ghostscript` and `qpdf`; optionally `ocrmypdf` and `tesseract-ocr` for OCR):
 
 ```bash
-sudo apt update && sudo apt install ghostscript qpdf -y
-
+sudo apt update && sudo apt install -y ghostscript qpdf
 ```
 
-### 2. Clone and Start the Server
+Build, test, and run:
 
 ```bash
 git clone https://github.com/amnyzix/pdf-tools.git
 cd pdf-tools
 npm install
 npm run build
+npm test
 npm start
 ```
 
-Open `http://localhost:3000` in your browser.
+Tests run with Node's built-in `node --test` runner across `test/api.test.js`, `test/ocr.test.js`, and `test/scan.test.js` (19 tests covering security headers/CSP, cache busting, compression, AES-256 vault round-trips, async OCR queue/TTL, and document corner detection / perspective warp / shadow removal).
 
 ### Environment Variables
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `PORT` | `3000` | HTTP port exposed by Express. |
-| `MAX_FILE_SIZE_MB` | `100` | Maximum allowed PDF upload size (in MB) for server-side endpoints. |
-| `CLI_TIMEOUT_MS` | `120000` | Timeout (in ms) for `gs` and `qpdf` subprocesses. |
-| `OCR_TIMEOUT_MS` | `600000` | Timeout (in ms) per `ocrmypdf` job. |
+| `MAX_FILE_SIZE_MB` | `100` | Max PDF upload size (MB) for server endpoints. |
+| `CLI_TIMEOUT_MS` | `120000` | Timeout (ms) for `gs` and `qpdf`. |
+| `OCR_TIMEOUT_MS` | `600000` | Timeout (ms) per `ocrmypdf` job. |
 | `OCR_JOBS` | `2` | Worker count passed to `ocrmypdf --jobs`. |
-| `OCR_RESULT_TTL_MS` | `600000` | Auto-expiry delay (in ms) for undownloaded OCR results. |
-| `OCR_MAX_QUEUE` | `10` | Maximum number of active + queued OCR jobs. |
+| `OCR_RESULT_TTL_MS` | `600000` | Auto-expiry delay (ms) for undownloaded OCR results. |
+| `OCR_MAX_QUEUE` | `10` | Max active + queued OCR jobs. |
+| `TESSDATA_PREFIX` | *(default)* | Optional path to custom `.traineddata` files. |
 
 ---
 
-## 4. Project Architecture
+## Project Structure
 
 ```text
 pdf-tools/
-├── Dockerfile                 # Multi-arch image definition (Node 20 + gs + qpdf)
-├── docker-compose.yml         # Docker Compose configuration
-├── package.json
-├── server.js                  # Express entry point
-├── src/                       # Backend (Server-side processing)
-│   ├── middleware/
-│   │   └── upload.js          # Multer configuration (os.tmpdir())
-│   ├── routes/
-│   │   └── pdfRoutes.js       # API endpoints (/api/compress, /api/encrypt, /api/decrypt)
-│   ├── controllers/
-│   │   ├── compressController.js # Ghostscript execution
-│   │   └── vaultController.js    # QPDF execution (encrypt & decrypt)
-│   └── utils/
-│       └── fileCleanup.js     # Automatic deletion of temporary files
-└── public/                    # Frontend (Static files & ES6 Modules)
-    ├── index.html             # Single-page layout & views
-    ├── css/
-    │   └── styles.css         # Custom animations and selection states
-    └── js/
-        ├── main.js            # Frontend entry point
-        ├── core/
-        │   ├── navigation.js  # View switching (data-view) & file input triggers (data-file-trigger)
-        │   ├── dragAndDrop.js # Global Drag & Drop handler
-        │   └── utils.js       # Shared helpers (downloadPdf, downloadBlob, formatBytes)
-        └── features/          # Isolated modules for each PDF tool
-            ├── merge.js
-            ├── split.js
-            ├── compress.js
-            ├── img2pdf.js
-            ├── organize.js
-            └── vault.js
-
+├── .github/workflows/docker-publish.yml  # Multi-arch :latest & :ocr CI
+├── Dockerfile                            # Multi-stage build (ARG ENABLE_OCR)
+├── docker-compose.yml                    # Default + ocr profile
+├── server.js                             # Express entry, CSP & asset hashing
+├── scripts/copy-vendor.js                # Vendors frontend libs locally
+├── src/
+│   ├── config.js
+│   ├── middleware/upload.js              # Limits & %PDF- validation
+│   ├── routes/pdfRoutes.js
+│   ├── controllers/                      # compress, vault, ocr
+│   ├── services/                         # capabilities, ocrJobManager
+│   └── utils/                            # cliRunner, fileCleanup
+├── public/
+│   ├── index.html
+│   ├── manifest.json & icons/
+│   ├── css/styles.css
+│   └── js/
+│       ├── main.js
+│       ├── core/                         # scanEngine, smartDrop, commandPalette, lightbox, theme, toast, navigation, utils
+│       └── features/                     # scan, merge, split, img2pdf, organize, compress, vault, ocr
+└── test/                                 # api, ocr, scan
 ```
 
 ---
 
-## 5. Adding a New Feature
+## License
 
-1. **HTML View (`public/index.html`):**
-* Add a navigation button with `data-view="<feature>"` inside `<nav>`.
-* Add a card with `data-view="<feature>"` inside `<section id="view-home">`.
-* Add a new `<section id="view-<feature>" class="hidden animate-fadeIn">` before `</main>`. Use `data-file-trigger="<inputId>"` on the upload area to link it to its hidden `<input type="file" id="<inputId>">`.
-
-
-2. **Drag & Drop (`public/js/core/dragAndDrop.js`):**
-* Add `<inputId>` to the `standardInputs` array inside `initDragAndDrop()`.
-
-
-3. **Feature Module (`public/js/features/<feature>.js`):**
-* Create the module and export an `init<Feature>()` function.
-* Note: When combining `PDF.js` and `pdf-lib`, always pass a cloned buffer (`rawData.slice(0)`) to `pdfjsLib.getDocument()` so the Web Worker does not detach the original `ArrayBuffer`.
-
-
-4. **Register Module (`public/js/main.js`):**
-* Import and call `init<Feature>()` inside the `DOMContentLoaded` listener.
-
-
-5. **Backend Route (Optional):**
-* If server-side CLI processing is required, create a controller in `src/controllers/` using `execFile` and `cleanupFiles()`, then register the route in `src/routes/pdfRoutes.js`.
+ISC
