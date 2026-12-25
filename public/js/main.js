@@ -11,6 +11,8 @@ import { initOrganize } from './features/organize.js';
 import { initVault } from './features/vault.js';
 import { initOcr } from './features/ocr.js';
 import { initScan } from './features/scan.js';
+import { initSign } from './features/sign.js';
+import { initPageNumbers } from './features/pageNumbers.js';
 
 function safeInit(name, fn) {
     try {
@@ -37,6 +39,8 @@ function bootstrap() {
     safeInit('vault', initVault);
     safeInit('ocr', initOcr);
     safeInit('scan', initScan);
+    safeInit('sign', initSign);
+    safeInit('pageNumbers', initPageNumbers);
     if (window.lucide) {
         window.lucide.createIcons();
     }

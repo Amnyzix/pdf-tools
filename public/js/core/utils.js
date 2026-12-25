@@ -50,6 +50,8 @@ export function sendFileToTool(file, targetView, targetInputId, targetLabel) {
 }
 
 const CHAIN_TARGETS = [
+    { view: 'sign', inputId: 'signInput', label: 'Sign', icon: 'pen-tool', ocrOnly: false },
+    { view: 'pagenumbers', inputId: 'pnInput', label: 'Numbers', icon: 'hash', ocrOnly: false },
     { view: 'compress', inputId: 'compressInput', label: 'Compress', icon: 'minimize-2', ocrOnly: false },
     { view: 'organize', inputId: 'organizeInput', label: 'Organize', icon: 'layout-grid', ocrOnly: false },
     { view: 'split', inputId: 'splitInput', label: 'Split', icon: 'scissors', ocrOnly: false },

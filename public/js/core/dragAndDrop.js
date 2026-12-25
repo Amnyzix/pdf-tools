@@ -1,7 +1,7 @@
 import { showToast } from './toast.js';
 
 export function initDragAndDrop() {
-    const standardInputs = ['scanInput', 'mergeInput', 'splitInput', 'compressInput', 'imgInput', 'organizeInput', 'ocrInput'];
+    const standardInputs = ['scanInput', 'mergeInput', 'splitInput', 'compressInput', 'imgInput', 'organizeInput', 'signInput', 'pnInput', 'ocrInput'];
 
     standardInputs.forEach((inputId) => {
         const input = document.getElementById(inputId);

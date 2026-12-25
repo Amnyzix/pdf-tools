@@ -5,7 +5,7 @@ A private, self-hosted, offline-first PDF utility suite designed to run locally 
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Offline--First-Zero%20CDN-0ea5e9)
-![Tests](https://img.shields.io/badge/Tests-19%20Passing-16a34a)
+![Tests](https://img.shields.io/badge/Tests-25%20Passing-16a34a)
 ![License](https://img.shields.io/badge/License-ISC-64748b)
 
 ![PDF Local Suite — Light Mode Interface](assets/screenshot-light.png)
@@ -21,6 +21,8 @@ A private, self-hosted, offline-first PDF utility suite designed to run locally 
 | **Split / Extract** | Client | `PDF.js`, `pdf-lib` | Preview pages, select visually or by range (`1-3, 5`), and extract into a new PDF. |
 | **Images to PDF** | Client | `pdf-lib`, `SortableJS` | Convert and reorder JPG/PNG images into a PDF. |
 | **Organize PDF** | Client | `PDF.js`, `pdf-lib`, `SortableJS` | Reorder, rotate (90° steps), preview, or delete pages visually. |
+| **Sign PDF** | Client | Canvas, `PDF.js`, `pdf-lib` | Draw a signature, upload an image, or add a date stamp and place/resize it on any page. |
+| **Page Numbers** | Client | `PDF.js`, `pdf-lib` | Add customizable page numbers (position, format, start number, skip cover) with live preview. |
 | **Compress PDF** | Server (`POST /api/compress`) | `Ghostscript` | Reduce PDF size with 3 presets (`72`, `150`, `300 dpi`) and display actual savings. |
 | **PDF Vault** | Server (`POST /api/encrypt`, `/decrypt`) | `QPDF` | Add or remove AES-256 password protection. |
 | **OCR PDF** *(optional)* | Server (`POST /api/ocr`) | `OCRmyPDF`, `Tesseract` | Async text recognition (`--skip-text`, `--deskew`, `--rotate-pages`) included in the `:ocr` image. |
@@ -98,7 +100,7 @@ npm test
 npm start
 ```
 
-Tests run with Node's built-in `node --test` runner across `test/api.test.js`, `test/ocr.test.js`, and `test/scan.test.js` (19 tests covering security headers/CSP, cache busting, compression, AES-256 vault round-trips, async OCR queue/TTL, and document corner detection / perspective warp / shadow removal).
+Tests run with Node's built-in `node --test` runner across `test/api.test.js`, `test/ocr.test.js`, `test/scan.test.js`, and `test/pdfLayout.test.js` (25 tests).
 
 ### Environment Variables
 
@@ -137,9 +139,9 @@ pdf-tools/
 │   ├── css/styles.css
 │   └── js/
 │       ├── main.js
-│       ├── core/                         # scanEngine, smartDrop, commandPalette, lightbox, theme, toast, navigation, utils
-│       └── features/                     # scan, merge, split, img2pdf, organize, compress, vault, ocr
-└── test/                                 # api, ocr, scan
+│       ├── core/                         # scanEngine, pdfLayout, smartDrop, commandPalette, lightbox, theme, toast, navigation, utils
+│       └── features/                     # scan, merge, split, img2pdf, organize, sign, pageNumbers, compress, vault, ocr
+└── test/                                 # api, ocr, scan, pdfLayout
 ```
 
 ---

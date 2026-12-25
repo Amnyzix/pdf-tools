@@ -53,6 +53,22 @@ function getCommands() {
             action: () => showView('organize')
         },
         {
+            id: 'sign',
+            title: 'Sign PDF',
+            subtitle: 'Draw or upload a signature and date stamp',
+            icon: 'pen-tool',
+            keywords: 'sign signer signature paraphe date stamp tampon',
+            action: () => showView('sign')
+        },
+        {
+            id: 'pagenumbers',
+            title: 'Page Numbers',
+            subtitle: 'Add numbering to PDF pages',
+            icon: 'hash',
+            keywords: 'page numbers numerotation numeroter pagination footer header',
+            action: () => showView('pagenumbers')
+        },
+        {
             id: 'compress',
             title: 'Compress PDF',
             subtitle: 'Reduce PDF file size',

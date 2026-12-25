@@ -95,6 +95,18 @@ export function initSmartDrop() {
                 onClick: () => sendFileToTool(file, 'organize', 'organizeInput', 'Organize')
             },
             {
+                label: 'Sign PDF',
+                icon: 'pen-tool',
+                accentClass: 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400',
+                onClick: () => sendFileToTool(file, 'sign', 'signInput', 'Sign')
+            },
+            {
+                label: 'Page Numbers',
+                icon: 'hash',
+                accentClass: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400',
+                onClick: () => sendFileToTool(file, 'pagenumbers', 'pnInput', 'Page Numbers')
+            },
+            {
                 label: 'Lock (Vault)',
                 icon: 'lock',
                 accentClass: 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400',
