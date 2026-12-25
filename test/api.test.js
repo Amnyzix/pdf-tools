@@ -112,6 +112,22 @@ test('GET / has no external CDN references and serves all local assets', async (
 
     const legacyRes = await fetch(`${baseUrl}/app.js`);
     assert.equal(legacyRes.status, 404, 'Legacy public/app.js should no longer be served');
+
+    const mainScriptMatch = html.match(/src="(\/assets\/[0-9a-f]{10}\/js\/main\.js)"/);
+    assert.ok(mainScriptMatch, `Expected versioned main.js URL in HTML`);
+    const versionedMainRes = await fetch(`${baseUrl}${mainScriptMatch[1]}`);
+    assert.equal(versionedMainRes.status, 200);
+    assert.match(versionedMainRes.headers.get('cache-control') || '', /immutable/i);
+
+    const cssMatch = html.match(/href="(\/assets\/[0-9a-f]{10}\/css\/tailwind\.css)"/);
+    assert.ok(cssMatch, `Expected versioned tailwind.css URL in HTML`);
+    const versionedCssRes = await fetch(`${baseUrl}${cssMatch[1]}`);
+    assert.equal(versionedCssRes.status, 200);
+    assert.match(versionedCssRes.headers.get('cache-control') || '', /immutable/i);
+
+    const unversionedMainRes = await fetch(`${baseUrl}/js/main.js`);
+    assert.equal(unversionedMainRes.status, 200);
+    assert.match(unversionedMainRes.headers.get('cache-control') || '', /no-cache/i);
 });
 
 test('POST /api/compress succeeds with valid PDF and cleans temp files', async () => {

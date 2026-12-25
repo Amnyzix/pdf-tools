@@ -12,22 +12,38 @@ import { initVault } from './features/vault.js';
 import { initOcr } from './features/ocr.js';
 import { initScan } from './features/scan.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+function safeInit(name, fn) {
+    try {
+        fn();
+    } catch (err) {
+        console.error(`[${name}] init failed:`, err);
+    }
+}
+
+function bootstrap() {
     if (window.pdfjsLib) {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js';
     }
-    initTheme();
-    initNavigation();
-    initDragAndDrop();
-    initSmartDrop();
-    initCommandPalette();
-    initMerge();
-    initSplit();
-    initCompress();
-    initImg2Pdf();
-    initOrganize();
-    initVault();
-    initOcr();
-    initScan();
-    lucide.createIcons();
-});
+    safeInit('theme', initTheme);
+    safeInit('navigation', initNavigation);
+    safeInit('dragAndDrop', initDragAndDrop);
+    safeInit('smartDrop', initSmartDrop);
+    safeInit('commandPalette', initCommandPalette);
+    safeInit('merge', initMerge);
+    safeInit('split', initSplit);
+    safeInit('compress', initCompress);
+    safeInit('img2pdf', initImg2Pdf);
+    safeInit('organize', initOrganize);
+    safeInit('vault', initVault);
+    safeInit('ocr', initOcr);
+    safeInit('scan', initScan);
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+}
+
+if (document.readyState !== 'loading') {
+    bootstrap();
+} else {
+    document.addEventListener('DOMContentLoaded', bootstrap);
+}

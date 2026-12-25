@@ -7,8 +7,8 @@ import {
     applyDocumentFilter
 } from '../core/scanEngine.js';
 
-const MAX_SOURCE_DIM = 2400;
-const MAX_WARP_DIM = 2200;
+const MAX_SOURCE_DIM = 2000;
+const MAX_WARP_DIM = 1800;
 const DETECT_DIM = 420;
 const A4_SHORT = 595.28;
 const A4_LONG = 841.89;
@@ -60,16 +60,22 @@ function rotateImageData90CW(imgData) {
 }
 
 async function loadImageToCanvas(file, maxDim = MAX_SOURCE_DIM) {
-    let source;
+    let source = null;
     let revokeUrl = null;
 
     if (typeof createImageBitmap === 'function') {
         try {
             source = await createImageBitmap(file, { imageOrientation: 'from-image' });
         } catch {
-            source = await createImageBitmap(file);
+            try {
+                source = await createImageBitmap(file);
+            } catch {
+                source = null;
+            }
         }
-    } else {
+    }
+
+    if (!source) {
         revokeUrl = URL.createObjectURL(file);
         source = await new Promise((resolve, reject) => {
             const img = new Image();
@@ -434,6 +440,7 @@ export function initScan() {
         scanCropPanel.classList.remove('hidden');
         updateTopVisibility();
         drawCropEditor();
+        requestAnimationFrame(() => drawCropEditor());
     }
 
     function renderEnhancedPreview() {
@@ -463,6 +470,7 @@ export function initScan() {
 
         const file = pendingQueue.shift();
         try {
+            showToast('Opening photo...', 'info', 2000);
             const canvas = await loadImageToCanvas(file);
             const result = autoDetectOnCanvas(canvas);
             editingIndex = null;
@@ -482,7 +490,7 @@ export function initScan() {
     }
 
     function enqueueFiles(fileList) {
-        const files = Array.from(fileList || []).filter((f) => f && f.size > 0);
+        const files = Array.from(fileList || []).filter(Boolean);
         if (files.length === 0) return;
         clearResultBar();
         pendingQueue = [...pendingQueue, ...files];
@@ -495,13 +503,19 @@ export function initScan() {
     }
 
     scanCameraInput.addEventListener('change', (e) => {
-        enqueueFiles(e.target.files);
-        scanCameraInput.value = '';
+        const captured = Array.from(e.target.files || []);
+        enqueueFiles(captured);
+        setTimeout(() => {
+            scanCameraInput.value = '';
+        }, 0);
     });
 
     scanInput.addEventListener('change', (e) => {
-        enqueueFiles(e.target.files);
-        scanInput.value = '';
+        const picked = Array.from(e.target.files || []);
+        enqueueFiles(picked);
+        setTimeout(() => {
+            scanInput.value = '';
+        }, 0);
     });
 
     btnScanAutoDetect.addEventListener('click', () => {
@@ -563,7 +577,7 @@ export function initScan() {
             scanCropPanel.classList.add('hidden');
             scanEnhancePanel.classList.remove('hidden');
             renderEnhancedPreview();
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
             updateTopVisibility();
         } catch (err) {
             console.error(err);
@@ -705,7 +719,7 @@ export function initScan() {
             scanPagesList.appendChild(card);
         });
 
-        lucide.createIcons();
+        if (window.lucide) window.lucide.createIcons();
     }
 
     btnScanGeneratePdf.addEventListener('click', async () => {
@@ -784,7 +798,7 @@ export function initScan() {
             btnScanGeneratePdf.appendChild(icon);
             btnScanGeneratePdf.appendChild(document.createTextNode(' Generate PDF'));
             btnScanGeneratePdf.disabled = false;
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
     });
 

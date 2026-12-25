@@ -15,7 +15,11 @@ function updateActiveNav(viewName) {
             btn.classList.add(...ACTIVE_NAV_CLASSES);
             btn.setAttribute('aria-current', 'page');
             if (btn.offsetParent !== null && btn.closest('.overflow-x-auto')) {
-                btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                try {
+                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                } catch {
+                    btn.scrollIntoView();
+                }
             }
         } else {
             btn.classList.remove(...ACTIVE_NAV_CLASSES);
@@ -50,7 +54,7 @@ export function showView(viewName, { updateHash = true } = {}) {
         }
     }
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
 }
 
 export function initNavigation() {

@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const fs = require('fs');
 const multer = require('multer');
@@ -27,9 +28,58 @@ const CSP_POLICY = [
     "frame-ancestors 'none'"
 ].join('; ');
 
+function collectFiles(dir, predicate, results = []) {
+    let entries;
+    try {
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+        return results;
+    }
+    for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            collectFiles(fullPath, predicate, results);
+        } else if (predicate(fullPath)) {
+            results.push(fullPath);
+        }
+    }
+    return results;
+}
+
+function computeAssetVersion(publicDir = PUBLIC_DIR) {
+    const hash = crypto.createHash('sha256');
+    const files = [
+        path.join(publicDir, 'index.html'),
+        ...collectFiles(path.join(publicDir, 'css'), (p) => p.endsWith('.css')),
+        ...collectFiles(path.join(publicDir, 'js'), (p) => p.endsWith('.js'))
+    ].sort();
+
+    for (const filePath of files) {
+        try {
+            hash.update(path.relative(publicDir, filePath));
+            hash.update('\0');
+            hash.update(fs.readFileSync(filePath));
+            hash.update('\0');
+        } catch {
+            // Skip missing optional asset files (e.g. before first build)
+        }
+    }
+
+    return hash.digest('hex').slice(0, 10);
+}
+
+function rewriteAssetUrls(html, version) {
+    const prefix = `/assets/${version}`;
+    return html
+        .replaceAll('href="/css/', `href="${prefix}/css/`)
+        .replaceAll('src="/vendor/', `src="${prefix}/vendor/`)
+        .replaceAll('src="/js/', `src="${prefix}/js/`);
+}
+
 function createApp({ ocrController, getCapabilities = detectCapabilities } = {}) {
     const app = express();
-    const indexTemplate = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+    const assetVersion = computeAssetVersion(PUBLIC_DIR);
+    const indexTemplate = rewriteAssetUrls(fs.readFileSync(INDEX_HTML_PATH, 'utf8'), assetVersion);
     app.disable('x-powered-by');
 
     app.use((req, res, next) => {
@@ -64,7 +114,25 @@ function createApp({ ocrController, getCapabilities = detectCapabilities } = {})
         res.type('html').send(html);
     });
 
-    app.use(express.static(PUBLIC_DIR, { index: false }));
+    app.use(
+        `/assets/${assetVersion}`,
+        express.static(PUBLIC_DIR, {
+            index: false,
+            maxAge: '1y',
+            immutable: true
+        })
+    );
+
+    app.use(
+        express.static(PUBLIC_DIR, {
+            index: false,
+            setHeaders(res, filePath) {
+                if (/\.(js|css|html|json)$/i.test(filePath)) {
+                    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+                }
+            }
+        })
+    );
     app.use('/api', createPdfRoutes(ocrController ? { ocrController } : undefined));
 
     app.use(async (err, req, res, next) => {
