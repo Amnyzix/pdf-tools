@@ -87,7 +87,7 @@ export function initCompress() {
                 summaryTone = 'success';
                 showToast(`Compressed PDF saved (-${diffPct}%).`, 'success');
             } else {
-                summaryText = `${formatBytes(origBytes)} → ${formatBytes(newBytes)} (already optimized — try Maximum 72 dpi)`;
+                summaryText = `${formatBytes(origBytes)} → ${formatBytes(newBytes)} (already optimized, try Maximum 72 dpi)`;
                 summaryTone = 'warning';
                 showToast('Output was not smaller than the original.', 'warning');
             }

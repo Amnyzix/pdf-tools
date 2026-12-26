@@ -1,4 +1,4 @@
-const VALID_VIEWS = new Set(['home', 'scan', 'merge', 'split', 'img2pdf', 'organize', 'sign', 'pagenumbers', 'compress', 'vault', 'ocr']);
+const VALID_VIEWS = new Set(['home', 'scan', 'edit', 'merge', 'split', 'img2pdf', 'organize', 'sign', 'pagenumbers', 'compress', 'vault', 'ocr']);
 const ACTIVE_NAV_CLASSES = ['bg-blue-50', 'text-blue-700', 'dark:bg-white/10', 'dark:text-white', 'font-semibold'];
 const INACTIVE_NAV_CLASSES = ['text-gray-600', 'dark:text-neutral-300', 'font-medium'];
 

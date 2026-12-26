@@ -81,11 +81,11 @@ export function initPageNumbers() {
 
         if (opts.skipFirst && totalPages === 1) {
             pnPreviewBadge.textContent = '';
-            pnPreviewLabel.textContent = 'Live preview — Page 1 (skipped)';
+            pnPreviewLabel.textContent = 'Live preview · Page 1 (skipped)';
             return;
         }
 
-        pnPreviewLabel.textContent = `Live preview — Page ${previewPageNum}`;
+        pnPreviewLabel.textContent = `Live preview · Page ${previewPageNum}`;
         pnPreviewBadge.textContent = formatPageNumber(opts.format, opts.startNumber, totalDisplay);
         pnPreviewBadge.style.color = opts.color;
         pnPreviewBadge.style.fontSize = `${Math.max(8, opts.fontSize * previewScale)}px`;

@@ -13,6 +13,7 @@ import { initOcr } from './features/ocr.js';
 import { initScan } from './features/scan.js';
 import { initSign } from './features/sign.js';
 import { initPageNumbers } from './features/pageNumbers.js';
+import { initEdit } from './features/edit.js';
 
 function safeInit(name, fn) {
     try {
@@ -41,6 +42,7 @@ function bootstrap() {
     safeInit('scan', initScan);
     safeInit('sign', initSign);
     safeInit('pageNumbers', initPageNumbers);
+    safeInit('edit', initEdit);
     if (window.lucide) {
         window.lucide.createIcons();
     }

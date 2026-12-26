@@ -218,7 +218,9 @@ export function initScan() {
         const inEditor = !scanCropPanel.classList.contains('hidden') || !scanEnhancePanel.classList.contains('hidden');
         scanCaptureZone.classList.toggle('hidden', inEditor || hasPages);
         scanPagesPanel.classList.toggle('hidden', !hasPages || inEditor);
-        btnScanReset.classList.toggle('hidden', !hasPages && !inEditor);
+        const showScanReset = hasPages || inEditor;
+        btnScanReset.classList.toggle('hidden', !showScanReset);
+        btnScanReset.classList.toggle('inline-flex', showScanReset);
 
         if (pendingQueue.length > 0 && inEditor) {
             scanQueueBadge.textContent = `${pendingQueue.length} more queued`;
@@ -480,7 +482,7 @@ export function initScan() {
                 result.corners,
                 result.detected
                     ? 'Document detected! Adjust corners if needed.'
-                    : 'Could not auto-detect edges — drag corners manually.'
+                    : 'Could not auto-detect edges. Drag corners manually.'
             );
         } catch (err) {
             console.error(err);
@@ -524,7 +526,7 @@ export function initScan() {
         currentCorners = result.corners;
         scanCropHint.textContent = result.detected
             ? 'Document edges updated.'
-            : 'Auto-detection found no clear border — adjust manually.';
+            : 'Auto-detection found no clear border. Adjust manually.';
         drawCropEditor();
     });
 

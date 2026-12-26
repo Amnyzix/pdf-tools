@@ -50,6 +50,7 @@ export function sendFileToTool(file, targetView, targetInputId, targetLabel) {
 }
 
 const CHAIN_TARGETS = [
+    { view: 'edit', inputId: 'editInput', label: 'Edit', icon: 'file-pen-line', ocrOnly: false },
     { view: 'sign', inputId: 'signInput', label: 'Sign', icon: 'pen-tool', ocrOnly: false },
     { view: 'pagenumbers', inputId: 'pnInput', label: 'Numbers', icon: 'hash', ocrOnly: false },
     { view: 'compress', inputId: 'compressInput', label: 'Compress', icon: 'minimize-2', ocrOnly: false },
@@ -122,10 +123,10 @@ export function renderChainBar(
         btnReset.type = 'button';
         btnReset.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-neutral-700 border border-gray-300 dark:border-neutral-600 text-gray-700 dark:text-neutral-100 hover:bg-gray-100 dark:hover:bg-neutral-600 transition';
         const resetIcon = document.createElement('i');
-        resetIcon.setAttribute('data-lucide', 'rotate-ccw');
+        resetIcon.setAttribute('data-lucide', 'file-plus-2');
         resetIcon.className = 'w-4 h-4';
         btnReset.appendChild(resetIcon);
-        btnReset.appendChild(document.createTextNode('Start over'));
+        btnReset.appendChild(document.createTextNode('New file'));
         btnReset.addEventListener('click', onReset);
         primaryActions.appendChild(btnReset);
     }

@@ -77,6 +77,12 @@ export function initSmartDrop() {
 
         const actions = [
             {
+                label: 'Edit PDF',
+                icon: 'file-pen-line',
+                accentClass: 'bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-400',
+                onClick: () => sendFileToTool(file, 'edit', 'editInput', 'Edit PDF')
+            },
+            {
                 label: 'Compress PDF',
                 icon: 'minimize-2',
                 accentClass: 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400',

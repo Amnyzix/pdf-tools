@@ -5,10 +5,10 @@ A private, self-hosted, offline-first PDF utility suite designed to run locally 
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Offline--First-Zero%20CDN-0ea5e9)
-![Tests](https://img.shields.io/badge/Tests-25%20Passing-16a34a)
+![Tests](https://img.shields.io/badge/Tests-32%20Passing-16a34a)
 ![License](https://img.shields.io/badge/License-ISC-64748b)
 
-![PDF Local Suite — Light Mode Interface](assets/screenshot-light.png)
+![PDF Local Suite: Light Mode Interface](assets/screenshot-light.png)
 
 ---
 
@@ -17,6 +17,7 @@ A private, self-hosted, offline-first PDF utility suite designed to run locally 
 | Tool | Execution | Tech | Description |
 | :--- | :--- | :--- | :--- |
 | **Scan Document** | Client | Canvas, `pdf-lib` | Take a photo or pick images, auto-detect edges, straighten perspective, remove shadows (`Magic Color` / `B&W` / `Grayscale`), and export an A4 PDF. |
+| **Edit PDF** | Client | `PDF.js`, Canvas, `pdf-lib` | Add text (with optional whiteout cover), draw freehand, highlight, insert shapes/arrows/lines & images, undo/redo, and zoom. |
 | **Merge PDF** | Client | `pdf-lib`, `SortableJS` | Combine multiple PDFs with drag-and-drop reordering. |
 | **Split / Extract** | Client | `PDF.js`, `pdf-lib` | Preview pages, select visually or by range (`1-3, 5`), and extract into a new PDF. |
 | **Images to PDF** | Client | `pdf-lib`, `SortableJS` | Convert and reorder JPG/PNG images into a PDF. |
@@ -40,8 +41,8 @@ A private, self-hosted, offline-first PDF utility suite designed to run locally 
 
 Multi-arch images (`linux/amd64`, `linux/arm64`) are published to GHCR on every push to `main`:
 
-* `ghcr.io/amnyzix/pdf-tools:latest` — lean image (~421 MB)
-* `ghcr.io/amnyzix/pdf-tools:ocr` — includes OCRmyPDF + Tesseract `fra` & `eng` (~701 MB)
+* `ghcr.io/amnyzix/pdf-tools:latest`: lean image (~421 MB)
+* `ghcr.io/amnyzix/pdf-tools:ocr`: includes OCRmyPDF + Tesseract `fra` & `eng` (~701 MB)
 
 ### Option A: `docker run`
 
@@ -100,7 +101,7 @@ npm test
 npm start
 ```
 
-Tests run with Node's built-in `node --test` runner across `test/api.test.js`, `test/ocr.test.js`, `test/scan.test.js`, and `test/pdfLayout.test.js` (25 tests).
+Tests run with Node's built-in `node --test` runner across `test/api.test.js`, `test/ocr.test.js`, `test/scan.test.js`, `test/pdfLayout.test.js`, and `test/editEngine.test.js` (32 tests).
 
 ### Environment Variables
 
@@ -139,9 +140,9 @@ pdf-tools/
 │   ├── css/styles.css
 │   └── js/
 │       ├── main.js
-│       ├── core/                         # scanEngine, pdfLayout, smartDrop, commandPalette, lightbox, theme, toast, navigation, utils
-│       └── features/                     # scan, merge, split, img2pdf, organize, sign, pageNumbers, compress, vault, ocr
-└── test/                                 # api, ocr, scan, pdfLayout
+│       ├── core/                         # scanEngine, editEngine, pdfLayout, smartDrop, commandPalette, lightbox, theme, toast, navigation, utils
+│       └── features/                     # scan, edit, merge, split, img2pdf, organize, sign, pageNumbers, compress, vault, ocr
+└── test/                                 # api, ocr, scan, pdfLayout, editEngine
 ```
 
 ---

@@ -21,6 +21,14 @@ function getCommands() {
             action: () => showView('scan')
         },
         {
+            id: 'edit',
+            title: 'Edit PDF',
+            subtitle: 'Add text, whiteout, draw, highlight, shapes & images',
+            icon: 'file-pen-line',
+            keywords: 'edit editer modifier annotate annoter text texte draw dessiner highlight surligner whiteout blanc shape forme arrow fleche image',
+            action: () => showView('edit')
+        },
+        {
             id: 'merge',
             title: 'Merge PDF',
             subtitle: 'Combine multiple PDFs into one',
