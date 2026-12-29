@@ -98,13 +98,13 @@ export async function initOcr() {
 
         availableLanguages.forEach((code) => {
             const label = document.createElement('label');
-            label.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-neutral-900 border border-gray-300 dark:border-neutral-600 text-sm text-gray-700 dark:text-neutral-200 cursor-pointer hover:border-teal-500 transition';
+            label.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-carbon-900 border border-gray-300 dark:border-carbon-700 text-sm text-gray-700 dark:text-neutral-200 cursor-pointer hover:border-accent transition';
 
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.value = code;
             checkbox.checked = defaultSet.has(code);
-            checkbox.className = 'accent-teal-600 w-4 h-4';
+            checkbox.className = 'accent-accent w-4 h-4';
             checkbox.addEventListener('change', updateStartButtonState);
 
             const text = document.createElement('span');
@@ -198,7 +198,7 @@ export async function initOcr() {
             if (currentJobId !== jobId) return;
 
             if (status.status === 'queued') {
-                setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 dark:text-teal-400 animate-spin');
+                setStatusIcon('loader-2', 'w-8 h-8 text-accent animate-spin');
                 ocrStatusText.textContent = status.queuePosition > 1
                     ? `Queued (position ${status.queuePosition})...`
                     : 'Waiting in queue...';
@@ -208,7 +208,7 @@ export async function initOcr() {
             }
 
             if (status.status === 'running') {
-                setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 dark:text-teal-400 animate-spin');
+                setStatusIcon('loader-2', 'w-8 h-8 text-accent animate-spin');
                 ocrStatusText.textContent = 'Running text recognition...';
                 ocrElapsed.textContent = formatElapsed(status.elapsedMs || 0);
                 pollTimer = setTimeout(() => pollJob(jobId), POLL_INTERVAL_MS);
@@ -343,7 +343,7 @@ export async function initOcr() {
         btnOcrCancel.classList.remove('hidden');
         btnOcrCancel.disabled = false;
         btnOcrNew.classList.add('hidden');
-        setStatusIcon('loader-2', 'w-8 h-8 text-teal-600 dark:text-teal-400 animate-spin');
+        setStatusIcon('loader-2', 'w-8 h-8 text-accent animate-spin');
         ocrStatusText.textContent = 'Uploading PDF...';
 
         try {

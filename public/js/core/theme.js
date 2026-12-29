@@ -5,7 +5,7 @@ function applyTheme(isDark, persist = false) {
 
     const meta = document.getElementById('metaThemeColor');
     if (meta) {
-        meta.setAttribute('content', isDark ? '#0a0a0a' : '#2563eb');
+        meta.setAttribute('content', isDark ? '#115e59' : '#0f766e');
     }
 
     const toggle = document.getElementById('btnThemeToggle');

@@ -108,7 +108,7 @@ export function initSplit() {
                 canvas.className = 'block max-w-full h-auto';
 
                 const checkDiv = document.createElement('div');
-                checkDiv.className = 'check-icon hidden absolute top-3 right-3 bg-emerald-500 text-white p-1.5 rounded-full shadow-lg';
+                checkDiv.className = 'check-icon hidden absolute top-3 right-3 bg-accent text-accent-fg p-1.5 rounded-full shadow-lg';
                 const checkIcon = document.createElement('i');
                 checkIcon.setAttribute('data-lucide', 'check');
                 checkIcon.className = 'w-5 h-5';

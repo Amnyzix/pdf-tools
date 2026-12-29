@@ -15,9 +15,9 @@ const A4_LONG = 841.89;
 const A4_MARGIN = 18;
 
 const ACTIVE_FILTER_CLASSES = [
-    'border-sky-600', 'dark:border-sky-400',
-    'bg-sky-50', 'dark:bg-sky-950/60',
-    'text-sky-700', 'dark:text-sky-300'
+    'border-accent',
+    'bg-accent/10', 'dark:bg-accent/15',
+    'text-accent'
 ];
 const INACTIVE_FILTER_CLASSES = [
     'border-gray-300', 'dark:border-neutral-700',
@@ -657,7 +657,7 @@ export function initScan() {
 
             const handle = document.createElement('button');
             handle.type = 'button';
-            handle.className = 'drag-handle cursor-grab active:cursor-grabbing p-1 text-gray-400 hover:text-sky-600 dark:hover:text-sky-400 rounded touch-none';
+            handle.className = 'drag-handle cursor-grab active:cursor-grabbing p-1 text-gray-400 hover:text-accent rounded touch-none';
             handle.setAttribute('aria-label', 'Drag to reorder');
             const gripIcon = document.createElement('i');
             gripIcon.setAttribute('data-lucide', 'grip-vertical');
@@ -669,7 +669,7 @@ export function initScan() {
 
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
-            editBtn.className = 'p-1 text-gray-500 dark:text-neutral-400 hover:text-sky-600 dark:hover:text-sky-400 rounded';
+            editBtn.className = 'p-1 text-gray-500 dark:text-neutral-400 hover:text-accent rounded';
             editBtn.title = 'Re-crop or change filter';
             editBtn.setAttribute('aria-label', `Edit page ${index + 1}`);
             const editIcon = document.createElement('i');

@@ -239,7 +239,7 @@ export function initSign() {
                 const active = other === btn;
                 other.classList.toggle('ring-2', active);
                 other.classList.toggle('ring-offset-2', active);
-                other.classList.toggle('ring-violet-500', active);
+                other.classList.toggle('ring-accent', active);
                 other.classList.toggle('dark:ring-offset-neutral-800', active);
             });
         });
@@ -289,7 +289,7 @@ export function initSign() {
         const pageStamps = stamps.filter((s) => s.pageIndex === currentPage - 1);
         pageStamps.forEach((stamp) => {
             const box = document.createElement('div');
-            box.className = 'absolute border-2 border-dashed border-violet-500/80 bg-violet-500/5 rounded cursor-move touch-none select-none';
+            box.className = 'absolute border-2 border-dashed border-accent/80 bg-accent/5 rounded cursor-move touch-none select-none';
             box.style.left = `${stamp.x * 100}%`;
             box.style.top = `${stamp.y * 100}%`;
             box.style.width = `${stamp.w * 100}%`;
@@ -319,7 +319,7 @@ export function initSign() {
             });
 
             const resizeHandle = document.createElement('div');
-            resizeHandle.className = 'absolute -bottom-2 -right-2 w-5 h-5 rounded-full bg-violet-600 border-2 border-white shadow cursor-nwse-resize touch-none';
+            resizeHandle.className = 'absolute -bottom-2 -right-2 w-5 h-5 rounded-full bg-accent border-2 border-white shadow cursor-nwse-resize touch-none';
             resizeHandle.setAttribute('aria-label', 'Resize signature');
 
             // Drag move

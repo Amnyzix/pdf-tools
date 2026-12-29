@@ -15,9 +15,9 @@ const TOAST_STYLES = {
         iconClass: 'text-amber-500'
     },
     info: {
-        classes: 'bg-white dark:bg-neutral-800 border-blue-200 dark:border-blue-700 text-neutral-800 dark:text-neutral-100',
+        classes: 'bg-white dark:bg-carbon-900 border-accent/30 text-neutral-800 dark:text-neutral-100',
         icon: 'info',
-        iconClass: 'text-blue-500'
+        iconClass: 'text-accent'
     }
 };
 
