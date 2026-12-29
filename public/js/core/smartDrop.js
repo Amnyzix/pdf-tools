@@ -79,49 +79,49 @@ export function initSmartDrop() {
             {
                 label: 'Edit PDF',
                 icon: 'file-pen-line',
-                accentClass: 'bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'edit', 'editInput', 'Edit PDF')
             },
             {
                 label: 'Compress PDF',
                 icon: 'minimize-2',
-                accentClass: 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'compress', 'compressInput', 'Compress')
             },
             {
                 label: 'Split / Extract',
                 icon: 'scissors',
-                accentClass: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'split', 'splitInput', 'Split')
             },
             {
                 label: 'Organize pages',
                 icon: 'layout-grid',
-                accentClass: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'organize', 'organizeInput', 'Organize')
             },
             {
                 label: 'Sign PDF',
                 icon: 'pen-tool',
-                accentClass: 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'sign', 'signInput', 'Sign')
             },
             {
                 label: 'Page Numbers',
                 icon: 'hash',
-                accentClass: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'pagenumbers', 'pnInput', 'Page Numbers')
             },
             {
                 label: 'Lock (Vault)',
                 icon: 'lock',
-                accentClass: 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'vault', 'lockInput', 'Vault (Lock)')
             },
             {
                 label: 'Unlock (Vault)',
                 icon: 'unlock',
-                accentClass: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'vault', 'unlockInput', 'Vault (Unlock)')
             }
         ];
@@ -130,7 +130,7 @@ export function initSmartDrop() {
             actions.push({
                 label: 'Run OCR',
                 icon: 'scan-text',
-                accentClass: 'bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400',
+                accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
                 onClick: () => sendFileToTool(file, 'ocr', 'ocrInput', 'OCR')
             });
         }
@@ -149,7 +149,7 @@ export function initSmartDrop() {
         actionsEl.appendChild(createActionButton({
             label: `Merge these ${pdfFiles.length} PDFs`,
             icon: 'copy-plus',
-            accentClass: 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400',
+            accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
             fullWidth: true,
             onClick: () => {
                 const mergeInput = document.getElementById('mergeInput');
@@ -180,7 +180,7 @@ export function initSmartDrop() {
         actionsEl.appendChild(createActionButton({
             label: 'Scan & Align (Crop + Enhance)',
             icon: 'camera',
-            accentClass: 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400',
+            accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
             fullWidth: true,
             onClick: () => {
                 const scanInput = document.getElementById('scanInput');
@@ -197,7 +197,7 @@ export function initSmartDrop() {
         actionsEl.appendChild(createActionButton({
             label: 'Images to PDF (Raw)',
             icon: 'images',
-            accentClass: 'bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400',
+            accentClass: 'bg-accent/[0.08] text-accent ring-1 ring-inset ring-accent/15 dark:bg-accent/15 dark:ring-accent/20',
             fullWidth: true,
             onClick: () => {
                 const imgInput = document.getElementById('imgInput');

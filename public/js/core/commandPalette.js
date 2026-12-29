@@ -162,12 +162,14 @@ export function initCommandPalette() {
             const isSelected = idx === activeIndex;
             btn.className = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition ${
                 isSelected
-                    ? 'bg-blue-50 dark:bg-white/10 text-blue-700 dark:text-white'
-                    : 'text-gray-700 dark:text-neutral-200 hover:bg-gray-100 dark:hover:bg-neutral-800'
+                    ? 'bg-accent/10 dark:bg-accent/15 text-accent'
+                    : 'text-gray-700 dark:text-neutral-200 hover:bg-gray-100 dark:hover:bg-carbon-800'
             }`;
 
             const iconWrap = document.createElement('div');
-            iconWrap.className = 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-gray-100 dark:bg-neutral-800';
+            iconWrap.className = isSelected
+                ? 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-accent/15 text-accent dark:bg-accent/20'
+                : 'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-accent/[0.08] text-accent dark:bg-accent/15';
             const icon = document.createElement('i');
             icon.setAttribute('data-lucide', cmd.icon);
             icon.className = 'w-4 h-4';

@@ -8,7 +8,7 @@ export function initDragAndDrop() {
         if (!input) return;
 
         const dropZone = input.parentElement;
-        setupDropZone(dropZone, input, ['border-blue-500', 'bg-blue-50', 'dark:bg-blue-950/40', 'scale-[1.01]']);
+        setupDropZone(dropZone, input, ['border-accent', 'bg-accent/10', 'dark:bg-accent/15', 'scale-[1.01]']);
     });
 
     const vaultZones = [
@@ -21,7 +21,7 @@ export function initDragAndDrop() {
         const card = document.getElementById(cardId);
         if (!input || !card) return;
 
-        setupDropZone(card, input, ['ring-2', 'ring-blue-500']);
+        setupDropZone(card, input, ['ring-2', 'ring-accent']);
     });
 }
 

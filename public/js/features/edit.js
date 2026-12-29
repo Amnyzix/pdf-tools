@@ -278,18 +278,15 @@ export function initEdit() {
             const active = btn.dataset.editColor.toLowerCase() === lower;
             btn.classList.toggle('ring-2', active);
             btn.classList.toggle('ring-offset-2', active);
-            btn.classList.toggle('ring-fuchsia-500', active);
+            btn.classList.toggle('ring-accent', active);
             btn.classList.toggle('dark:ring-offset-neutral-900', active);
         });
     }
 
     function updateToggleBtn(btn, active) {
-        btn.classList.toggle('bg-fuchsia-100', active);
-        btn.classList.toggle('text-fuchsia-700', active);
-        btn.classList.toggle('border-fuchsia-400', active);
-        btn.classList.toggle('dark:bg-fuchsia-950/70', active);
-        btn.classList.toggle('dark:text-fuchsia-300', active);
-        btn.classList.toggle('dark:border-fuchsia-600', active);
+        btn.classList.toggle('bg-accent/15', active);
+        btn.classList.toggle('text-accent', active);
+        btn.classList.toggle('border-accent/40', active);
     }
 
     function getCursorForTool() {
@@ -301,8 +298,8 @@ export function initEdit() {
     function syncToolButtons() {
         toolButtons.forEach((btn) => {
             const active = btn.dataset.editTool === activeTool;
-            btn.classList.toggle('bg-fuchsia-600', active);
-            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('bg-accent', active);
+            btn.classList.toggle('text-accent-fg', active);
             btn.classList.toggle('shadow-sm', active);
             btn.classList.toggle('text-gray-700', !active);
             btn.classList.toggle('dark:text-neutral-200', !active);
@@ -519,7 +516,7 @@ export function initEdit() {
             const handle = document.createElement('div');
             handle.dataset.editHandle = `resize-${corner.id}`;
             handle.setAttribute('aria-label', `Resize ${corner.id}`);
-            handle.className = `absolute ${corner.cls} w-3.5 h-3.5 rounded-full bg-white border-2 border-fuchsia-600 shadow pointer-events-auto touch-none hover:scale-110 transition-transform`;
+            handle.className = `absolute ${corner.cls} w-3.5 h-3.5 rounded-full bg-white border-2 border-accent shadow pointer-events-auto touch-none hover:scale-110 transition-transform`;
 
             handle.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
@@ -620,7 +617,7 @@ export function initEdit() {
 
         // Rotation stem + circular knob above top edge
         const stem = document.createElement('div');
-        stem.className = 'absolute -top-6 left-1/2 -translate-x-1/2 w-px h-6 bg-fuchsia-500 pointer-events-none';
+        stem.className = 'absolute -top-6 left-1/2 -translate-x-1/2 w-px h-6 bg-accent pointer-events-none';
         containerEl.appendChild(stem);
 
         const rotHandle = document.createElement('button');
@@ -628,7 +625,7 @@ export function initEdit() {
         rotHandle.dataset.editHandle = 'rotate';
         rotHandle.title = 'Drag to rotate (Shift snaps 15°)';
         rotHandle.setAttribute('aria-label', 'Rotate element');
-        rotHandle.className = 'absolute -top-9 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white border-2 border-fuchsia-600 text-fuchsia-600 shadow flex items-center justify-center cursor-grab active:cursor-grabbing pointer-events-auto touch-none hover:scale-110 transition-transform';
+        rotHandle.className = 'absolute -top-9 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white border-2 border-accent text-accent shadow flex items-center justify-center cursor-grab active:cursor-grabbing pointer-events-auto touch-none hover:scale-110 transition-transform';
         const rotIcon = document.createElement('i');
         rotIcon.setAttribute('data-lucide', 'rotate-cw');
         rotIcon.className = 'w-3 h-3 pointer-events-none';
@@ -717,7 +714,7 @@ export function initEdit() {
             const handle = document.createElement('div');
             handle.dataset.editHandle = `endpoint-${ep.id}`;
             handle.setAttribute('aria-label', `Move ${ep.id} point`);
-            handle.className = 'absolute w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white border-2 border-fuchsia-600 shadow cursor-move pointer-events-auto touch-none hover:scale-110 transition-transform';
+            handle.className = 'absolute w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white border-2 border-accent shadow cursor-move pointer-events-auto touch-none hover:scale-110 transition-transform';
             handle.style.left = `${pos.x * 100}%`;
             handle.style.top = `${pos.y * 100}%`;
 
@@ -795,9 +792,9 @@ export function initEdit() {
                 allowDomEvents || isEditingText ? 'pointer-events-auto' : 'pointer-events-none'
             } ${
                 isSelected
-                    ? 'outline outline-2 outline-dashed outline-fuchsia-500 rounded-sm'
+                    ? 'outline outline-2 outline-dashed outline-accent rounded-sm'
                     : allowDomEvents
-                        ? 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-fuchsia-400/70 rounded-sm'
+                        ? 'hover:outline hover:outline-1 hover:outline-dashed hover:outline-accent/70 rounded-sm'
                         : ''
             }`;
             box.style.left = `${item.x * 100}%`;
@@ -979,7 +976,7 @@ export function initEdit() {
                 if (bounds) {
                     const gizmo = document.createElement('div');
                     gizmo.dataset.editGizmo = 'vector';
-                    gizmo.className = 'absolute outline outline-2 outline-dashed outline-fuchsia-500 rounded-sm pointer-events-auto cursor-move touch-none';
+                    gizmo.className = 'absolute outline outline-2 outline-dashed outline-accent rounded-sm pointer-events-auto cursor-move touch-none';
                     gizmo.style.left = `${bounds.x * 100}%`;
                     gizmo.style.top = `${bounds.y * 100}%`;
                     gizmo.style.width = `${Math.max(0.015, bounds.w) * 100}%`;

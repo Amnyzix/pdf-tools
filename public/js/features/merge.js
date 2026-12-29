@@ -70,7 +70,7 @@ export function initMerge() {
 
             const fileIcon = document.createElement('i');
             fileIcon.setAttribute('data-lucide', 'file-text');
-            fileIcon.className = 'text-blue-500 dark:text-blue-400 w-5 h-5 shrink-0';
+            fileIcon.className = 'text-accent w-5 h-5 shrink-0';
 
             const info = document.createElement('div');
             info.className = 'min-w-0 flex-1';

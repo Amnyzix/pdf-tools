@@ -106,7 +106,7 @@ export function initOrganize() {
 
                 const handle = document.createElement('button');
                 handle.type = 'button';
-                handle.className = 'drag-handle cursor-grab active:cursor-grabbing p-1.5 text-gray-400 dark:text-neutral-500 hover:text-indigo-600 dark:hover:text-indigo-400 rounded touch-none';
+                handle.className = 'drag-handle cursor-grab active:cursor-grabbing p-1.5 text-gray-400 dark:text-neutral-500 hover:text-accent rounded touch-none';
                 handle.setAttribute('aria-label', 'Drag to reorder');
                 const gripIcon = document.createElement('i');
                 gripIcon.setAttribute('data-lucide', 'grip-vertical');
@@ -118,7 +118,7 @@ export function initOrganize() {
 
                 const btnLeft = document.createElement('button');
                 btnLeft.type = 'button';
-                btnLeft.className = 'p-1.5 text-gray-600 dark:text-neutral-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded';
+                btnLeft.className = 'p-1.5 text-gray-600 dark:text-neutral-300 hover:text-accent hover:bg-accent/10 rounded';
                 btnLeft.title = 'Rotate Left';
                 btnLeft.setAttribute('aria-label', 'Rotate page left');
                 const leftIcon = document.createElement('i');
@@ -128,7 +128,7 @@ export function initOrganize() {
 
                 const btnRight = document.createElement('button');
                 btnRight.type = 'button';
-                btnRight.className = 'p-1.5 text-gray-600 dark:text-neutral-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded';
+                btnRight.className = 'p-1.5 text-gray-600 dark:text-neutral-300 hover:text-accent hover:bg-accent/10 rounded';
                 btnRight.title = 'Rotate Right';
                 btnRight.setAttribute('aria-label', 'Rotate page right');
                 const rightIcon = document.createElement('i');
@@ -138,7 +138,7 @@ export function initOrganize() {
 
                 const btnZoom = document.createElement('button');
                 btnZoom.type = 'button';
-                btnZoom.className = 'p-1.5 text-gray-600 dark:text-neutral-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded';
+                btnZoom.className = 'p-1.5 text-gray-600 dark:text-neutral-300 hover:text-accent hover:bg-accent/10 rounded';
                 btnZoom.title = 'Preview page';
                 btnZoom.setAttribute('aria-label', 'Preview page');
                 const zoomIcon = document.createElement('i');

@@ -3,6 +3,7 @@ const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
 const vendorDir = path.join(rootDir, 'public', 'vendor');
+const fontsDir = path.join(rootDir, 'public', 'css', 'fonts');
 
 const assets = [
     {
@@ -27,9 +28,26 @@ const assets = [
     }
 ];
 
-fs.mkdirSync(vendorDir, { recursive: true });
+const fonts = [
+    {
+        from: path.join(rootDir, 'node_modules', '@fontsource-variable', 'newsreader', 'files', 'newsreader-latin-opsz-normal.woff2'),
+        to: path.join(fontsDir, 'newsreader-latin-opsz-normal.woff2')
+    },
+    {
+        from: path.join(rootDir, 'node_modules', '@fontsource-variable', 'dm-sans', 'files', 'dm-sans-latin-opsz-normal.woff2'),
+        to: path.join(fontsDir, 'dm-sans-latin-opsz-normal.woff2')
+    },
+    {
+        from: path.join(rootDir, 'node_modules', '@fontsource-variable', 'jetbrains-mono', 'files', 'jetbrains-mono-latin-wght-normal.woff2'),
+        to: path.join(fontsDir, 'jetbrains-mono-latin-wght-normal.woff2')
+    }
+];
 
-for (const asset of assets) {
+fs.mkdirSync(vendorDir, { recursive: true });
+fs.rmSync(fontsDir, { recursive: true, force: true });
+fs.mkdirSync(fontsDir, { recursive: true });
+
+for (const asset of [...assets, ...fonts]) {
     if (!fs.existsSync(asset.from)) {
         console.error(`Missing vendor asset: ${asset.from}`);
         process.exit(1);

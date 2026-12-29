@@ -84,7 +84,7 @@ export function renderChainBar(
         const toneClasses = summaryTone === 'warning'
             ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
             : summaryTone === 'info'
-                ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                ? 'bg-accent/10 border-accent/25 text-accent dark:bg-accent/15 dark:border-accent/30'
                 : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
         banner.className = `flex items-center gap-2.5 p-3 rounded-lg border text-sm font-medium ${toneClasses}`;
 
@@ -151,7 +151,7 @@ export function renderChainBar(
         targets.forEach((target) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-600 text-gray-700 dark:text-neutral-200 hover:border-blue-500 hover:text-blue-600 dark:hover:border-blue-400 dark:hover:text-blue-300 transition';
+            btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white dark:bg-carbon-900 border border-gray-200 dark:border-carbon-700 text-gray-700 dark:text-neutral-200 hover:border-accent hover:text-accent transition';
             const tIcon = document.createElement('i');
             tIcon.setAttribute('data-lucide', target.icon);
             tIcon.className = 'w-3.5 h-3.5';
