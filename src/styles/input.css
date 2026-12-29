@@ -1,111 +1,22 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "local-suite-ui/styles/base.css";
 
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('./fonts/newsreader-latin-opsz-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'DM Sans';
-  font-style: normal;
-  font-weight: 100 1000;
-  font-display: swap;
-  src: url('./fonts/dm-sans-latin-opsz-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
-}
-
+/* App-specific accent overrides (Teal) */
 @layer base {
   :root {
-    --surface-bg: #f6f6f7;
-    --surface-panel: #ffffff;
-    --surface-subtle: #efeff2;
-    --surface-border: #e4e4e9;
-    --text-primary: #141418;
-    --text-secondary: #585864;
-    --text-muted: #8a8a94;
-
-    /* Teal Studio */
     --accent-rgb: 15 118 110;
     --accent-hover-rgb: 13 95 89;
     --accent-fg: #ffffff;
 
-    /* Header plein */
     --header-bg: #0f766e;
     --header-border: #0d5f59;
-
-    /* Bandeaux des colonnes */
-    --pillar-bg: var(--header-bg);
-    --pillar-border: var(--header-border);
-    --pillar-text: #ffffff;
   }
 
   .dark {
-    --surface-bg: #0c0c0e;
-    --surface-panel: #141417;
-    --surface-subtle: #1a1a1f;
-    --surface-border: #26262e;
-    --text-primary: #f4f4f6;
-    --text-secondary: #a0a0ab;
-    --text-muted: #6e6e7a;
-
-    /* Teal Studio (dark) */
     --accent-rgb: 45 212 191;
     --accent-hover-rgb: 94 234 212;
     --accent-fg: #0c0c0e;
 
-    /* Header plein (dark) */
     --header-bg: #115e59;
     --header-border: #0c4441;
-
-    /* Bandeaux des colonnes (dark) */
-    --pillar-bg: var(--header-bg);
-    --pillar-border: var(--header-border);
-    --pillar-text: #ffffff;
-  }
-
-  html,
-  body {
-    background-color: var(--surface-bg);
-    color: var(--text-primary);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  *:focus-visible {
-    outline: 2px solid rgb(var(--accent-rgb));
-    outline-offset: 2px;
-  }
-}
-
-@layer components {
-  .mls-header {
-    background-color: var(--header-bg);
-    border-bottom: 1px solid var(--header-border);
-  }
-
-  .mls-header *:focus-visible {
-    outline-color: #ffffff;
-  }
-
-  .mls-pillar-banner {
-    background-color: var(--pillar-bg);
-    border: 1px solid var(--pillar-border);
-    color: var(--pillar-text);
-  }
-
-  .mls-card {
-    @apply rounded-2xl border border-carbon-200 bg-white shadow-sm dark:border-carbon-800 dark:bg-carbon-900;
   }
 }

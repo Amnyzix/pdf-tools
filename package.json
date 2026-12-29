@@ -18,9 +18,7 @@
     "multer": "^2.1.1"
   },
   "devDependencies": {
-    "@fontsource-variable/dm-sans": "^6.0.1",
-    "@fontsource-variable/jetbrains-mono": "^6.0.1",
-    "@fontsource-variable/newsreader": "^6.0.2",
+    "local-suite-ui": "https://github.com/Amnyzix/local-suite-ui/archive/refs/tags/v1.0.0.tar.gz",
     "lucide": "^0.469.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^3.11.174",

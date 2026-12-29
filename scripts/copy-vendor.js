@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { copyFonts } = require('local-suite-ui/copy-fonts');
 
 const rootDir = path.resolve(__dirname, '..');
 const vendorDir = path.join(rootDir, 'public', 'vendor');
@@ -28,30 +29,18 @@ const assets = [
     }
 ];
 
-const fonts = [
-    {
-        from: path.join(rootDir, 'node_modules', '@fontsource-variable', 'newsreader', 'files', 'newsreader-latin-opsz-normal.woff2'),
-        to: path.join(fontsDir, 'newsreader-latin-opsz-normal.woff2')
-    },
-    {
-        from: path.join(rootDir, 'node_modules', '@fontsource-variable', 'dm-sans', 'files', 'dm-sans-latin-opsz-normal.woff2'),
-        to: path.join(fontsDir, 'dm-sans-latin-opsz-normal.woff2')
-    },
-    {
-        from: path.join(rootDir, 'node_modules', '@fontsource-variable', 'jetbrains-mono', 'files', 'jetbrains-mono-latin-wght-normal.woff2'),
-        to: path.join(fontsDir, 'jetbrains-mono-latin-wght-normal.woff2')
-    }
-];
-
 fs.mkdirSync(vendorDir, { recursive: true });
-fs.rmSync(fontsDir, { recursive: true, force: true });
-fs.mkdirSync(fontsDir, { recursive: true });
 
-for (const asset of [...assets, ...fonts]) {
+for (const asset of assets) {
     if (!fs.existsSync(asset.from)) {
         console.error(`Missing vendor asset: ${asset.from}`);
         process.exit(1);
     }
     fs.copyFileSync(asset.from, asset.to);
     console.log(`Copied ${path.relative(rootDir, asset.from)} -> ${path.relative(rootDir, asset.to)}`);
+}
+
+const copiedFonts = copyFonts(fontsDir);
+for (const fontPath of copiedFonts) {
+    console.log(`Copied font -> ${path.relative(rootDir, fontPath)}`);
 }
