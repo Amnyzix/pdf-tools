@@ -41,8 +41,8 @@ A private, self-hosted, offline-first PDF utility suite designed to run locally 
 
 Multi-arch images (`linux/amd64`, `linux/arm64`) are published to GHCR on every push to `main`:
 
-* `ghcr.io/amnyzix/pdf-tools:latest`: lean image (~421 MB)
-* `ghcr.io/amnyzix/pdf-tools:ocr`: includes OCRmyPDF + Tesseract `fra` & `eng` (~701 MB)
+* `ghcr.io/local-suite/pdf-tools:latest`: lean image (~421 MB)
+* `ghcr.io/local-suite/pdf-tools:ocr`: includes OCRmyPDF + Tesseract `fra` & `eng` (~701 MB)
 
 ### Option A: `docker run`
 
@@ -51,7 +51,7 @@ Multi-arch images (`linux/amd64`, `linux/arm64`) are published to GHCR on every 
 docker run -d --name pdf-tools --restart unless-stopped \
   --read-only --security-opt no-new-privileges:true \
   --tmpfs /tmp:size=256M,mode=1777 --memory 512m \
-  -p 3000:3000 ghcr.io/amnyzix/pdf-tools:latest
+  -p 3000:3000 ghcr.io/local-suite/pdf-tools:latest
 ```
 
 **OCR image:**
@@ -60,7 +60,7 @@ docker run -d --name pdf-tools --restart unless-stopped \
   --read-only --security-opt no-new-privileges:true \
   --tmpfs /tmp:size=512M,mode=1777 --memory 1536m \
   -e OCR_JOBS=2 \
-  -p 3000:3000 ghcr.io/amnyzix/pdf-tools:ocr
+  -p 3000:3000 ghcr.io/local-suite/pdf-tools:ocr
 ```
 
 Open `http://localhost:3000`. *(On low-RAM devices like a Raspberry Pi, set `-e OCR_JOBS=1`.)*
@@ -93,7 +93,7 @@ sudo apt update && sudo apt install -y ghostscript qpdf
 Build, test, and run:
 
 ```bash
-git clone https://github.com/amnyzix/pdf-tools.git
+git clone https://github.com/local-suite/pdf-tools.git
 cd pdf-tools
 npm install
 npm run build

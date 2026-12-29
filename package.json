@@ -18,7 +18,7 @@
     "multer": "^2.1.1"
   },
   "devDependencies": {
-    "local-suite-ui": "https://github.com/Amnyzix/local-suite-ui/archive/refs/tags/v1.0.0.tar.gz",
+    "local-suite-ui": "https://github.com/local-suite/local-suite-ui/archive/refs/tags/v1.0.0.tar.gz",
     "lucide": "^0.469.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^3.11.174",
